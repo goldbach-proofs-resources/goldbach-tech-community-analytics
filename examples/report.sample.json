@@ -1,0 +1,211 @@
+{
+  "schema_version": "1.0",
+  "report": {
+    "title": "Goldbach 社区活动日报（示例）",
+    "date": "2026-12-08",
+    "timezone": "Asia/Shanghai",
+    "window_start_utc": "2026-12-07T16:00:00Z",
+    "window_end_utc": "2026-12-08T16:00:00Z",
+    "generated_at": "2026-12-08T16:20:00Z",
+    "collection_started_at": "2026-12-08T16:15:00Z",
+    "collection_finished_at": "2026-12-08T16:19:30Z",
+    "report_version": 1,
+    "supersedes": null,
+    "status": "demo",
+    "repo": "CGandGameEngineLearner/goldbach-proofs"
+  },
+  "activity": {
+    "issues_new": 3,
+    "issue_comments_new": 7,
+    "discussions_new": 5,
+    "discussion_top_level_comments_new": 18,
+    "discussion_replies_new": 11,
+    "active_threads": 21,
+    "active_accounts": 9
+  },
+  "trend": [
+    { "date": "2026-12-02", "issues_new": 1, "discussions_new": 2, "comments_new": 8, "replies_new": 3 },
+    { "date": "2026-12-03", "issues_new": 0, "discussions_new": 4, "comments_new": 11, "replies_new": 5 },
+    { "date": "2026-12-04", "issues_new": 2, "discussions_new": 1, "comments_new": 6, "replies_new": 1 },
+    { "date": "2026-12-05", "issues_new": 1, "discussions_new": 3, "comments_new": 14, "replies_new": 8 },
+    { "date": "2026-12-06", "issues_new": 0, "discussions_new": 0, "comments_new": 0, "replies_new": 0 },
+    { "date": "2026-12-07", "issues_new": 4, "discussions_new": 6, "comments_new": 20, "replies_new": 9 },
+    { "date": "2026-12-08", "issues_new": 3, "discussions_new": 5, "comments_new": 25, "replies_new": 11 }
+  ],
+  "task_attribution": {
+    "unique_title_id": 14,
+    "multiple_title_ids": 2,
+    "no_title_id": 4,
+    "malformed_title_id": 1,
+    "attribution_basis": "current_title",
+    "note": "仅表示当前标题中的声明关联，未与任务目录核验；统计单位为当日活跃线程。"
+  },
+  "tasks": [
+    {
+      "declared_task_id": "L-goldbach-demo-proof-001",
+      "new_threads": 1,
+      "new_top_level_comments": 7,
+      "new_replies": 4,
+      "commenting_accounts": 4,
+      "thread_urls": ["https://example.invalid/discussions/100001"],
+      "attribution_basis": "current_title"
+    },
+    {
+      "declared_task_id": "L-goldbach-demo-lean-002",
+      "new_threads": 0,
+      "new_top_level_comments": 5,
+      "new_replies": 2,
+      "commenting_accounts": 3,
+      "thread_urls": ["https://example.invalid/discussions/100002"],
+      "attribution_basis": "current_title"
+    },
+    {
+      "declared_task_id": "L-goldbach-demo-literature-003",
+      "new_threads": 2,
+      "new_top_level_comments": 2,
+      "new_replies": 1,
+      "commenting_accounts": 2,
+      "thread_urls": ["https://example.invalid/discussions/100003", "https://example.invalid/discussions/100004"],
+      "attribution_basis": "current_title"
+    }
+  ],
+  "queues": {
+    "no_non_author_response_24h": [
+      {
+        "source": "issue",
+        "number": 100005,
+        "title": "示例：冻结命题中的区间条件需要复核",
+        "url": "https://example.invalid/issues/100005",
+        "created_at": "2026-12-07T12:00:00Z",
+        "age_hours": 28.3,
+        "declared_task_id": "L-goldbach-demo-statement-004"
+      },
+      {
+        "source": "discussion",
+        "number": 100006,
+        "title": "示例：请求协助检查一个 Lean 归约",
+        "url": "https://example.invalid/discussions/100006",
+        "created_at": "2026-12-07T14:00:00Z",
+        "age_hours": 26.3,
+        "declared_task_id": null
+      }
+    ],
+    "open_issue_age": {
+      "total": 42,
+      "0_7_days": 12,
+      "8_30_days": 15,
+      "31_90_days": 9,
+      "over_90_days": 6
+    },
+    "stale_open_issues": [
+      {
+        "number": 100007,
+        "title": "示例：长期无新内容的平台问题复核候选",
+        "url": "https://example.invalid/issues/100007",
+        "created_at": "2026-09-01T00:00:00Z",
+        "last_content_at": "2026-10-15T08:00:00Z",
+        "days_inactive": 54,
+        "declared_task_id": null
+      }
+    ]
+  },
+  "high_activity_threads": [
+    {
+      "source": "discussion",
+      "number": 100001,
+      "title": "L-goldbach-demo-proof-001",
+      "url": "https://example.invalid/discussions/100001",
+      "declared_task_id": "L-goldbach-demo-proof-001",
+      "native_category": "General",
+      "new_top_level_comments": 7,
+      "new_replies": 4,
+      "commenting_accounts": 4
+    },
+    {
+      "source": "discussion",
+      "number": 100002,
+      "title": "L-goldbach-demo-lean-002",
+      "url": "https://example.invalid/discussions/100002",
+      "declared_task_id": "L-goldbach-demo-lean-002",
+      "native_category": "Ideas",
+      "new_top_level_comments": 5,
+      "new_replies": 2,
+      "commenting_accounts": 3
+    }
+  ],
+  "ai": {
+    "status": "demo",
+    "model": "deepseek-demo",
+    "prompt_version": "v1",
+    "eligible": 12,
+    "reviewed": 9,
+    "pending": 2,
+    "failed": 1,
+    "withheld_sensitive": 1,
+    "items": [
+      {
+        "source": "discussion",
+        "number": 100001,
+        "url": "https://example.invalid/discussions/100001",
+        "auxiliary_topic": "证明路线与进展",
+        "summary_zh": "示例摘要：讨论比较两条归约路线，并指出一个待补充的有限和估计。此摘要仅用于辅助阅读。",
+        "risk_flags": [],
+        "source_node_ids": ["DEMO_NODE_001", "DEMO_NODE_002"]
+      },
+      {
+        "source": "issue",
+        "number": 100005,
+        "url": "https://example.invalid/issues/100005",
+        "auxiliary_topic": "命题与数学讨论",
+        "summary_zh": "示例摘要：报告者认为区间端点可能影响命题适用范围，尚无维护者确认。",
+        "risk_flags": [],
+        "source_node_ids": ["DEMO_NODE_003"]
+      }
+    ]
+  },
+  "long_thread_digest": {
+    "items": [
+      {
+        "title": "L-goldbach-demo-proof-001",
+        "url": "https://example.invalid/discussions/100001",
+        "possible_blockers": [
+          {
+            "text": "示例：有限区间到无界尾段的估计仍缺少输入。",
+            "source_node_ids": ["DEMO_NODE_002"],
+            "quote": "这里仍需一个无界尾段估计"
+          }
+        ],
+        "open_questions": [
+          {
+            "text": "示例：现有模块能否覆盖端点情形？",
+            "source_node_ids": ["DEMO_NODE_002"],
+            "quote": "端点情形是否已被覆盖？"
+          }
+        ]
+      }
+    ]
+  },
+  "references": [
+    {
+      "url": "https://example.invalid/pull/100008",
+      "kind": "pr",
+      "source_node_id": "DEMO_NODE_001"
+    },
+    {
+      "url": "https://example.invalid/paper",
+      "kind": "publication",
+      "source_node_id": "DEMO_NODE_002"
+    }
+  ],
+  "quality": {
+    "source_coverage": {
+      "issues": 1.0,
+      "discussions": 1.0
+    },
+    "pagination_complete": true,
+    "notes": [
+      "这是用于验证模板的虚构示例数据，不代表主站真实统计。",
+      "活动量不代表研究进展；AI 输出不代表数学或平台事实。"
+    ]
+  }
+}

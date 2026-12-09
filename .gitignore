@@ -1,0 +1,19 @@
+# Local state and credentials
+var/
+.env
+*.sqlite
+*.sqlite3
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Generated production reports (examples are kept)
+data/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

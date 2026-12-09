@@ -1,0 +1,157 @@
+# Goldbach Community Analytics
+
+主站 `CGandGameEngineLearner/goldbach-proofs` 的 Issues / Discussions 按日统计、预算受限的 DeepSeek 辅助机审，以及自包含 HTML 日报。
+
+> **当前交付状态：离线实现与模板联调已完成；示例数据全部为虚构。尚未执行全站生产回填或真实 AI 调用。**
+
+## 实现分工
+
+- 后端：Kimi（`kimi-coding/k3.1-pro`）
+- 日报前端：MiniMax（`minimax-cn/MiniMax-M4`）
+- 数据契约、联调、目视检查和验收：lead
+
+主站始终只读。本项目不创建 Issue、Discussion、评论、提交或 PR。
+
+## 快速查看日报
+
+只需要 Python 3.11+，无第三方 Python 依赖：
+
+```powershell
+python goldbach_daily.py demo `
+  --sample examples/report.sample.json `
+  --template web/report.template.html `
+  --output examples
+```
+
+然后直接打开 [`examples/daily-report.html`](examples/daily-report.html)。无需服务器或网络。
+
+![日报桌面预览](examples/frontend-preview.png)
+
+[`web/report.template.html`](web/report.template.html) 是未注入数据的模板；[`web/preview.html`](web/preview.html) 是前端自验预览；`examples/daily-report.html` 则由真实后端 `demo` 子命令生成。页面中的 `demo` 水印和示例提示用于防止把虚构数字当作主站统计。
+
+## 日报包含什么
+
+1. **社区活动事实**：非 PR Issue、Discussion、顶层评论、replies、活跃线程和活跃账号；
+2. **近 7 日趋势**：原生 SVG 图表和数据表；
+3. **声明任务关联活动**：唯一 / 多 / 无 / 畸形标题 ID 分桶，以及 `declared_task_id × 天`；
+4. **当前队列**：24h 无非作者响应、open Issue 年龄和停滞复核候选；
+5. **评论增量较高讨论**：附评论账号数，不称为成果排行；
+6. **AI 辅助阅读**：辅助主题、短摘要、风险候选、覆盖率和来源 node ID；
+7. **长线程摘要**：模板支持带引文的阻塞点 / 未决问题；生产 MVP 不用规则伪造，默认空数组；
+8. **数据质量**：来源覆盖率、分页完整性、采集区间、报告版本和修订关系。
+
+详细口径见 [`docs/DATA_DEFINITIONS.md`](docs/DATA_DEFINITIONS.md)，验收清单见 [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md)。
+
+## 生产采集
+
+### 凭据
+
+设置只读 `GITHUB_TOKEN`。GraphQL 必须认证，因此实际运行需要 token。建议使用 GitHub App 或 fine-grained PAT，仅授予主站：
+
+- Issues：Read
+- Discussions：Read
+- Metadata：Read
+
+不要授予主站写权限，也不要把 token 写入仓库或命令历史。
+
+```powershell
+$env:GITHUB_TOKEN = '<read-only-token>'
+```
+
+### 全量对账
+
+```powershell
+python goldbach_daily.py backfill `
+  --repo CGandGameEngineLearner/goldbach-proofs `
+  --db var/analytics.sqlite3
+```
+
+### 采集并生成一天报告
+
+```powershell
+python goldbach_daily.py daily `
+  --repo CGandGameEngineLearner/goldbach-proofs `
+  --date 2026-12-08 `
+  --timezone Asia/Shanghai `
+  --db var/analytics.sqlite3 `
+  --template web/report.template.html `
+  --output data
+```
+
+当前有意采用**全量对账**，不依赖 `Discussion.updatedAt` 推断嵌套回复完整性。首次生产运行前应先评估评论 / replies 总量、GraphQL points、耗时和限流；分页不是仓库时间点快照。
+
+### 离线重建已有数据
+
+```powershell
+python goldbach_daily.py report `
+  --date 2026-12-08 `
+  --timezone Asia/Shanghai `
+  --db var/analytics.sqlite3 `
+  --template web/report.template.html `
+  --output data
+```
+
+`report` 不访问 GitHub，也不发起新的 AI 请求；只读取 SQLite 和精确内容哈希对应的 AI 缓存。
+
+### 输出
+
+- `data/daily.csv`：报告日前 7 天数据；
+- `data/YYYY-MM-DD.json`：完整结构化切片；
+- `data/YYYY-MM-DD.md`：纯文本日报；
+- `data/YYYY-MM-DD.html`：自包含可视化日报。
+
+`var/` 和 `data/` 默认不入版本控制。空日期也输出零值。
+
+## 可选 DeepSeek 机审
+
+AI 默认禁用。只有在管理员授权把公开内容发送给第三方模型后才启用：
+
+```powershell
+$env:DEEPSEEK_API_KEY = '<deepseek-key>'
+$env:DEEPSEEK_MODEL = '<model-id>'
+
+python goldbach_daily.py daily `
+  --date 2026-12-08 `
+  --ai-enabled `
+  --ai-token-budget 20000 `
+  --ai-call-budget 50
+```
+
+- 按线程 × 天聚合，内容哈希 + 模型 + prompt 版本缓存；
+- 疑似 secret 前置拒送，单列 `withheld_sensitive`；
+- 超预算或超输入上限进入 `pending`，不静默截断后冒充完整机审；
+- `eligible = reviewed + pending + failed`；
+- AI 失败不影响 GitHub 活动事实；
+- token 预算是字符估算和 provider usage 记账，不等同于费用硬上限。
+
+## 测试
+
+```powershell
+python -m unittest discover -s tests -v
+python -m py_compile goldbach_daily.py tests/test_goldbach_daily.py
+```
+
+测试不访问生产 GitHub 或 DeepSeek，覆盖 PR 排除、日界、真实任务 ID 形式、独立分页、队列、AI 覆盖与预算、HTML 注入和幂等修订。
+
+前端自验包括 DOM 断言、恶意 URL、空数据、窄屏几何探针、打印、深色模式和 reduced-motion。模板说明见 [`web/TEMPLATE.md`](web/TEMPLATE.md)。
+
+## 项目结构
+
+```text
+goldbach_daily.py              后端唯一生产入口
+web/report.template.html      MiniMax 单文件日报模板
+web/preview.html              前端样例预览
+examples/report.sample.json   双方联调的虚构数据契约
+examples/daily-report.html    后端实际生成的样例日报
+examples/frontend-preview.png 桌面目视预览
+tests/                        离线后端测试
+docs/                         口径和验收文档
+```
+
+## 尚未完成的生产步骤
+
+1. 在获授权的小范围内做真实 GitHub 只读 smoke test；
+2. 测量全量 GraphQL 成本、评论体量和 AI token 分布；
+3. 在 `goldbach-proofs-resources` 下确定目标仓库及原始正文存储策略；
+4. 配置最小权限 token、Actions Secrets 和每日调度；
+5. 连续 shadow run 后，再考虑接任务目录、真实验证结果和命题缺陷影响面。

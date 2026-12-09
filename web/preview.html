@@ -1,0 +1,2679 @@
+<!DOCTYPE html>
+<!-- preview.html: generated from examples/report.sample.json for visual checks only. All numbers are fictional sample data (report.status = demo). -->
+<html lang="zh-CN" class="is-unfilled">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="generator" content="community-analytics report template">
+<meta name="referrer" content="no-referrer">
+<title>社区活动日报</title>
+<style>
+/* =========================================================
+   1. 设计变量：色板、字号、圆角
+   ========================================================= */
+:root {
+  color-scheme: light dark;
+  --bg: #f3f5f8;
+  --bg-elev: #ffffff;
+  --bg-subtle: #eef1f6;
+  --bg-inset: #f8fafc;
+  --border: #d7dde6;
+  --border-strong: #b7c0cd;
+  --text: #141c26;
+  --text-2: #47525f;
+  --text-3: #5d6977;
+
+  --accent: #1f5fd0;
+  --accent-ink: #17479e;
+  --accent-soft: #e7eefb;
+  --accent-border: #b9cdf2;
+
+  --series-comments: #2b6cd9;
+  --series-replies: #9cc0f4;
+  --series-issues: #0f7d6b;
+  --series-discussions: #6f45c9;
+  --series-comments-soft: #e8f0fd;
+  --series-issues-soft: #e2f2ee;
+  --series-discussions-soft: #efeafc;
+
+  --ok: #14633c;
+  --ok-soft: #e6f4ec;
+  --ok-border: #a8d5bb;
+  --warn: #8a4b00;
+  --warn-soft: #fff2d9;
+  --warn-border: #ecc98a;
+  --danger: #9c1c17;
+  --danger-soft: #fdeceb;
+  --danger-border: #f0b4ae;
+  --demo: #8f2569;
+  --demo-soft: #fbe9f3;
+  --demo-border: #e7b3d1;
+  --muted: #47525f;
+  --muted-soft: #eceff4;
+  --muted-border: #d5dbe4;
+
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .05);
+  --sans: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+          "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono",
+          Menlo, "Noto Sans Mono CJK SC", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1218;
+    --bg-elev: #141b23;
+    --bg-subtle: #1a232d;
+    --bg-inset: #101720;
+    --border: #28323e;
+    --border-strong: #3a4756;
+    --text: #e7edf4;
+    --text-2: #b6c2cf;
+    --text-3: #94a3b3;
+
+    --accent: #7fb0ff;
+    --accent-ink: #a8c8ff;
+    --accent-soft: #182638;
+    --accent-border: #2c466b;
+
+    --series-comments: #6ea6ff;
+    --series-replies: #2f5a9c;
+    --series-issues: #45b89f;
+    --series-discussions: #a98bf5;
+    --series-comments-soft: #17263f;
+    --series-issues-soft: #122b26;
+    --series-discussions-soft: #231c3d;
+
+    --ok: #6dd39a;
+    --ok-soft: #12291d;
+    --ok-border: #24553b;
+    --warn: #f0c060;
+    --warn-soft: #2b2210;
+    --warn-border: #5c4517;
+    --danger: #ff9b93;
+    --danger-soft: #2e1614;
+    --danger-border: #5f2a26;
+    --demo: #f0a0d0;
+    --demo-soft: #2c1624;
+    --demo-border: #5c2a48;
+    --muted: #b6c2cf;
+    --muted-soft: #1a232d;
+    --muted-border: #2f3b49;
+
+    --shadow: 0 1px 2px rgba(0, 0, 0, .35);
+  }
+}
+
+/* =========================================================
+   2. 基础排版
+   ========================================================= */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+[hidden] { display: none !important; }
+
+h1, h2, h3, h4 { margin: 0; font-weight: 650; line-height: 1.3; }
+p { margin: 0; }
+ul, ol { margin: 0; padding: 0; }
+
+a { color: var(--accent-ink); text-underline-offset: 2px; }
+a:hover { color: var(--accent); }
+
+a:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 10px 14px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border-strong);
+  border-radius: 0 0 var(--radius-sm) 0;
+}
+.skip-link:focus { left: 0; top: 0; }
+
+.container {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.page-shell { position: relative; z-index: 1; }
+
+.mono { font-family: var(--mono); font-size: .82em; overflow-wrap: anywhere; }
+.num-text { font-variant-numeric: tabular-nums; }
+.muted-text { color: var(--text-3); }
+
+/* 数字 0 / 缺失值的统一表现 */
+.zero-text { color: var(--text-3); font-weight: 500; }
+.missing-text { color: var(--text-3); }
+
+/* =========================================================
+   3. 状态水印（demo / provisional / incomplete）
+   ========================================================= */
+body[data-watermark]::before {
+  content: attr(data-watermark);
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(52px, 14vw, 180px);
+  font-weight: 800;
+  letter-spacing: .06em;
+  white-space: nowrap;
+  color: var(--text);
+  opacity: .06;
+  transform: rotate(-18deg);
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+  z-index: 0;
+}
+body.tone-demo[data-watermark]::before { color: var(--demo); }
+body.tone-warn[data-watermark]::before { color: var(--warn); }
+body.tone-danger[data-watermark]::before { color: var(--danger); }
+
+/* =========================================================
+   4. 状态条、页头、徽章
+   ========================================================= */
+.status-ribbon {
+  font-size: .84rem;
+  font-weight: 600;
+  border-bottom: 1px solid transparent;
+}
+.status-ribbon .container { padding-top: 9px; padding-bottom: 9px; }
+.status-ribbon.tone-demo { background: var(--demo-soft); color: var(--demo); border-color: var(--demo-border); }
+.status-ribbon.tone-warn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn-border); }
+.status-ribbon.tone-danger { background: var(--danger-soft); color: var(--danger); border-color: var(--danger-border); }
+.status-ribbon.tone-ok { background: var(--ok-soft); color: var(--ok); border-color: var(--ok-border); }
+.status-ribbon.tone-muted { background: var(--muted-soft); color: var(--muted); border-color: var(--muted-border); }
+
+.page-header { padding: 26px 0 6px; }
+
+.eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+  font-size: .82rem;
+  color: var(--text-3);
+  margin-bottom: 8px;
+}
+.eyebrow .repo { font-family: var(--mono); color: var(--text-2); overflow-wrap: anywhere; }
+.eyebrow .date-chip {
+  font-weight: 650;
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 4px;
+  padding: 1px 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+h1 {
+  font-size: clamp(1.35rem, 2.3vw, 1.9rem);
+  letter-spacing: -.01em;
+  overflow-wrap: anywhere;
+}
+
+.badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--muted-border);
+  background: var(--muted-soft);
+  color: var(--muted);
+  font-size: .78rem;
+  font-weight: 600;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.badge.status-badge { font-size: .86rem; padding: 4px 13px; }
+.badge.tone-ok { background: var(--ok-soft); color: var(--ok); border-color: var(--ok-border); }
+.badge.tone-warn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn-border); }
+.badge.tone-danger { background: var(--danger-soft); color: var(--danger); border-color: var(--danger-border); }
+.badge.tone-demo { background: var(--demo-soft); color: var(--demo); border-color: var(--demo-border); }
+.badge.tone-accent { background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent-border); }
+
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(232px, 1fr));
+  gap: 10px;
+  margin: 16px 0 0;
+}
+.meta-item {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+}
+.meta-item dt { font-size: .76rem; color: var(--text-3); }
+.meta-item dd { margin: 0; }
+.meta-value { font-size: .9rem; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.meta-hint { font-size: .75rem; color: var(--text-3); margin-top: 2px; overflow-wrap: anywhere; }
+
+.caveat-panel {
+  margin-top: 16px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+.caveat-heading { font-size: .84rem; color: var(--text-2); margin-bottom: 8px; }
+.caveat-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 8px 18px;
+}
+.caveat-list li { font-size: .84rem; color: var(--text-2); }
+.caveat-list strong { display: block; color: var(--text); font-size: .88rem; }
+
+.toc { margin-top: 16px; }
+.toc-list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.toc-list a {
+  display: inline-block;
+  padding: 4px 11px;
+  font-size: .8rem;
+  text-decoration: none;
+  color: var(--text-2);
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+.toc-list a:hover { color: var(--accent-ink); border-color: var(--accent-border); background: var(--accent-soft); }
+
+/* =========================================================
+   5. 常驻口径条（滚动时持续可见）
+   ========================================================= */
+.sticky-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  margin-top: 18px;
+  background: var(--bg-elev);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+.sticky-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.sticky-caveats {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sticky-caveats li {
+  font-size: .78rem;
+  color: var(--text-2);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 1px 10px;
+  white-space: nowrap;
+}
+.caveat-compact { display: none; font-size: .78rem; color: var(--text-2); }
+
+/* =========================================================
+   6. 区块与卡片
+   ========================================================= */
+.section { margin-top: 30px; scroll-margin-top: 76px; }
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin-bottom: 12px;
+}
+.section-head h2 { font-size: 1.08rem; display: flex; align-items: baseline; gap: 10px; }
+.sec-index {
+  font-family: var(--mono);
+  font-size: .76rem;
+  font-weight: 700;
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+.section-note { font-size: .84rem; color: var(--text-3); }
+
+.card {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+/* 网格/弹性子项默认 min-width:auto，会被宽表格撑破，导致整页横向溢出 */
+.stack > *,
+.split-grid > *,
+.chart-grid > *,
+.metric-grid > *,
+.meta-grid > *,
+.seg-legend > * { min-width: 0; }
+.card-pad { padding: 14px 16px; }
+.card-title { font-size: .92rem; margin-bottom: 4px; overflow-wrap: anywhere; }
+.card-note { font-size: .8rem; color: var(--text-3); overflow-wrap: anywhere; }
+
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  font-size: .7rem;
+  font-weight: 600;
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 4px;
+  vertical-align: middle;
+}
+
+/* 活动事实卡片 */
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.metric-card { padding: 14px 16px; }
+.metric-card.is-derived { border-left: 4px solid var(--accent); }
+.metric-label { font-size: .82rem; color: var(--text-2); display: flex; align-items: center; flex-wrap: wrap; }
+.metric-value {
+  margin-top: 4px;
+  font-size: 1.75rem;
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -.01em;
+  font-variant-numeric: tabular-nums;
+}
+.metric-card.is-zero .metric-value { color: var(--text-3); font-weight: 500; }
+.metric-card.is-missing .metric-value { color: var(--text-3); font-weight: 500; }
+.metric-caption { margin-top: 6px; font-size: .78rem; color: var(--text-3); }
+.metric-delta { margin-top: 6px; font-size: .78rem; color: var(--text-2); font-variant-numeric: tabular-nums; }
+
+/* =========================================================
+   7. 图表（原生 SVG）
+   ========================================================= */
+.chart-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 12px;
+}
+.chart-card { margin: 0; padding: 14px 16px 12px; }
+.chart-title { font-size: .94rem; }
+.chart-sub { font-size: .8rem; color: var(--text-3); margin-top: 2px; }
+.chart-svg { display: block; width: 100%; height: auto; margin-top: 6px; }
+.chart-foot { margin-top: 8px; font-size: .78rem; color: var(--text-3); }
+
+.legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 8px;
+  font-size: .8rem;
+  color: var(--text-2);
+}
+.legend li { display: inline-flex; align-items: center; gap: 6px; }
+
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--border-strong);
+  flex: 0 0 auto;
+}
+.swatch.series-comments, .seg-seg.series-comments { background: var(--series-comments); }
+.swatch.series-replies, .seg-seg.series-replies { background: var(--series-replies); }
+.swatch.series-issues, .seg-seg.series-issues { background: var(--series-issues); }
+.swatch.series-discussions, .seg-seg.series-discussions { background: var(--series-discussions); }
+.swatch.seg-a, .seg-seg.seg-a { background: var(--series-comments); }
+.swatch.seg-b, .seg-seg.seg-b { background: var(--series-discussions); }
+.swatch.seg-c, .seg-seg.seg-c { background: var(--border-strong); }
+.swatch.seg-d, .seg-seg.seg-d { background: var(--warn); }
+.swatch.age-a, .seg-seg.age-a { background: var(--series-issues); }
+.swatch.age-b, .seg-seg.age-b { background: var(--series-comments); }
+.swatch.age-c, .seg-seg.age-c { background: var(--warn); }
+.swatch.age-d, .seg-seg.age-d { background: var(--danger); }
+.swatch.ai-a, .seg-seg.ai-a { background: var(--series-issues); }
+.swatch.ai-b, .seg-seg.ai-b { background: var(--border-strong); }
+.swatch.ai-c, .seg-seg.ai-c { background: var(--danger); }
+
+.grid-line { stroke: var(--border); stroke-width: 1; }
+.axis-line { stroke: var(--border-strong); stroke-width: 1; }
+.axis-text { fill: var(--text-3); font-size: 11px; font-variant-numeric: tabular-nums; }
+.value-text { fill: var(--text-2); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.value-text.is-zero { fill: var(--text-3); font-weight: 400; }
+.value-text.small { font-size: 9.5px; }
+.bar-a { fill: var(--series-comments); }
+.bar-b { fill: var(--series-replies); }
+.bar-c { fill: var(--series-issues); }
+.bar-d { fill: var(--series-discussions); }
+.today-band { fill: var(--accent-soft); }
+.today-text { fill: var(--accent-ink); font-size: 10px; font-weight: 600; }
+
+/* 分布条 */
+.seg-block { margin-top: 8px; }
+.seg-bar {
+  display: flex;
+  height: 12px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+.seg-seg { display: block; height: 100%; min-width: 2px; }
+.seg-legend {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 4px 16px;
+  margin-top: 10px;
+  font-size: .82rem;
+}
+.seg-legend li { display: flex; align-items: center; gap: 6px; }
+.seg-name { color: var(--text-2); }
+.seg-val { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--text); font-weight: 600; }
+.seg-total { margin-top: 8px; font-size: .8rem; color: var(--text-3); }
+
+/* 表格内迷你条 */
+.mini-bar {
+  display: inline-block;
+  width: 64px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  overflow: hidden;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+.mini-fill { display: block; height: 100%; background: var(--series-comments); border-radius: 999px; }
+.mini-bar.is-zero .mini-fill { background: transparent; }
+
+/* =========================================================
+   8. 表格
+   ========================================================= */
+.table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.data-table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+.data-table caption {
+  text-align: left;
+  padding: 12px 14px 8px;
+  font-size: .9rem;
+  font-weight: 650;
+  color: var(--text);
+}
+.data-table thead th {
+  background: var(--bg-subtle);
+  color: var(--text-2);
+  font-size: .78rem;
+  font-weight: 600;
+  text-align: left;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.data-table tbody td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.data-table tbody tr:last-child td { border-bottom: 0; }
+.data-table tbody tr:hover { background: var(--bg-inset); }
+.data-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.data-table .cell-title { min-width: 200px; max-width: 400px; }
+.data-table .cell-id { min-width: 120px; max-width: 240px; }
+
+.thread-links { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+
+.src-badge {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-2);
+  font-size: .72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.src-badge.src-issue { background: var(--series-comments-soft); color: var(--series-issues); border-color: var(--series-issues); }
+.src-badge.src-discussion { background: var(--series-discussions-soft); color: var(--series-discussions); border-color: var(--series-discussions); }
+
+.link-broken { color: var(--text-3); text-decoration: line-through dotted; }
+
+/* =========================================================
+   9. 空状态、统计块、AI 卡片、摘要
+   ========================================================= */
+.empty-state {
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-inset);
+  color: var(--text-3);
+  font-size: .86rem;
+  padding: 18px 16px;
+  text-align: center;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  gap: 8px;
+  margin: 10px 0 0;
+}
+.stat-grid > * { min-width: 0; }
+.stat-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-inset);
+  padding: 8px 10px;
+}
+.stat-item dt { font-size: .74rem; color: var(--text-3); overflow-wrap: anywhere; }
+.stat-item dd { margin: 0; }
+.stat-value { font-size: 1.05rem; font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.stat-hint { font-size: .72rem; color: var(--text-3); margin-top: 2px; overflow-wrap: anywhere; }
+.stat-item.tone-warn { border-color: var(--warn-border); background: var(--warn-soft); }
+.stat-item.tone-danger { border-color: var(--danger-border); background: var(--danger-soft); }
+.stat-item.tone-muted .stat-value { color: var(--text-3); font-weight: 500; }
+
+.note-line { font-size: .82rem; color: var(--text-2); margin-top: 8px; overflow-wrap: anywhere; }
+.note-line.is-warn { color: var(--warn); font-weight: 600; }
+.note-line.is-danger { color: var(--danger); font-weight: 600; }
+
+.chip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.chip {
+  display: inline-block;
+  font-size: .75rem;
+  padding: 1px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+.chip.chip-mono { font-family: var(--mono); }
+.chip.chip-risk { background: var(--warn-soft); color: var(--warn); border-color: var(--warn-border); font-weight: 600; }
+.chip.chip-muted { color: var(--text-3); background: transparent; border-style: dashed; }
+
+.ai-item { padding: 14px 16px; }
+.ai-item-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+.ai-topic { font-size: .95rem; font-weight: 650; }
+.ai-summary { margin-top: 8px; font-size: .9rem; color: var(--text); overflow-wrap: anywhere; }
+
+.digest-card { padding: 14px 16px; }
+.digest-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}
+.digest-col h4 { font-size: .84rem; color: var(--text-2); margin-bottom: 8px; }
+.digest-entry {
+  border-left: 3px solid var(--border-strong);
+  padding-left: 10px;
+  margin-bottom: 12px;
+}
+.digest-entry:last-child { margin-bottom: 0; }
+.digest-entry p { font-size: .88rem; overflow-wrap: anywhere; }
+.digest-entry blockquote {
+  margin: 6px 0 0;
+  padding: 6px 10px;
+  background: var(--bg-inset);
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+  font-size: .84rem;
+  overflow-wrap: anywhere;
+}
+
+.ref-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.ref-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+
+.coverage-row {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) 62px;
+  gap: 10px;
+  align-items: center;
+  margin-top: 8px;
+  font-size: .84rem;
+}
+.coverage-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.coverage-fill { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+.coverage-val { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+
+.note-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.note-list li {
+  font-size: .84rem;
+  color: var(--text-2);
+  padding-left: 14px;
+  position: relative;
+  overflow-wrap: anywhere;
+}
+.note-list li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: .62em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+
+.definition-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.definition-list li { font-size: .84rem; color: var(--text-2); overflow-wrap: anywhere; }
+.definition-list strong { color: var(--text); }
+
+/* 折叠块 */
+.disclosure {
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-elev);
+  padding: 0 14px;
+}
+.disclosure > summary {
+  cursor: pointer;
+  padding: 10px 0;
+  font-size: .84rem;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.disclosure[open] > summary { border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+.disclosure .table-wrap { margin-bottom: 14px; box-shadow: none; }
+
+/* =========================================================
+   10. 页脚与未注入数据的提示
+   ========================================================= */
+.page-footer {
+  margin-top: 36px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-elev);
+  padding: 18px 0 28px;
+}
+.footer-line { font-size: .82rem; color: var(--text-2); overflow-wrap: anywhere; }
+.footer-note { margin-top: 6px; font-size: .76rem; color: var(--text-3); }
+
+.notice-wrap { padding: 56px 20px 64px; }
+.notice-card { max-width: 760px; margin: 0 auto; padding: 26px 28px; }
+.notice-card h2 { font-size: 1.25rem; margin: 6px 0 12px; }
+.notice-card p { font-size: .92rem; color: var(--text-2); margin-top: 10px; }
+.notice-card pre {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--mono);
+  font-size: .8rem;
+  line-height: 1.55;
+  overflow-x: auto;
+  white-space: pre;
+}
+.notice-card .notice-detail {
+  margin-top: 12px;
+  font-size: .82rem;
+  color: var(--danger);
+  overflow-wrap: anywhere;
+}
+html.is-unfilled .page-shell { display: none; }
+
+/* =========================================================
+   11. 窄屏
+   ========================================================= */
+@media (max-width: 980px) {
+  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 900px) {
+  .chart-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 720px) {
+  .container { padding: 0 14px; }
+  .sticky-caveats { display: none; }
+  .caveat-compact { display: block; }
+  .section { scroll-margin-top: 96px; }
+
+  /* 表格改为卡片式堆叠 */
+  .table-wrap { border: 0; background: transparent; box-shadow: none; overflow-x: visible; }
+  .data-table { display: block; width: 100%; }
+  .data-table caption { display: block; padding: 0 0 8px; }
+  .data-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .data-table tbody { display: block; }
+  .data-table tbody tr {
+    display: block;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 4px 12px;
+    margin-bottom: 10px;
+  }
+  .data-table tbody tr:hover { background: var(--bg-elev); }
+  .data-table tbody td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 0;
+    border-bottom: 1px dashed var(--border);
+    text-align: left;
+    white-space: normal;
+    min-width: 0;
+    max-width: none;
+  }
+  .data-table tbody td:last-child { border-bottom: 0; }
+  .data-table tbody td::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    max-width: 44%;
+    font-size: .76rem;
+    color: var(--text-3);
+  }
+  .data-table tbody td.cell-title,
+  .data-table tbody td.cell-id {
+    display: block;
+  }
+  .data-table tbody td.cell-title::before,
+  .data-table tbody td.cell-id::before {
+    display: block;
+    max-width: none;
+    margin-bottom: 2px;
+  }
+  .data-table .num { text-align: right; }
+  .coverage-row { grid-template-columns: 92px minmax(0, 1fr) 56px; }
+}
+
+@media (max-width: 480px) {
+  body { font-size: 14.5px; }
+  .metric-grid { grid-template-columns: minmax(0, 1fr); }
+  .notice-card { padding: 20px 18px; }
+  .meta-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* =========================================================
+   12. 减少动画
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* =========================================================
+   13. 打印
+   ========================================================= */
+@media print {
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --bg-elev: #ffffff;
+    --bg-subtle: #f2f4f7;
+    --bg-inset: #f7f8fa;
+    --border: #c9d0da;
+    --border-strong: #9aa5b4;
+    --text: #000000;
+    --text-2: #333b45;
+    --text-3: #4d5763;
+    --accent: #17479e;
+    --accent-ink: #17479e;
+    --accent-soft: #eef2fa;
+    --accent-border: #b9cdf2;
+    --series-comments: #2b6cd9;
+    --series-replies: #9cc0f4;
+    --series-issues: #0f7d6b;
+    --series-discussions: #6f45c9;
+    --series-comments-soft: #e8f0fd;
+    --series-issues-soft: #e2f2ee;
+    --series-discussions-soft: #efeafc;
+    --ok: #14633c;
+    --ok-soft: #e6f4ec;
+    --ok-border: #a8d5bb;
+    --warn: #8a4b00;
+    --warn-soft: #fff2d9;
+    --warn-border: #ecc98a;
+    --danger: #9c1c17;
+    --danger-soft: #fdeceb;
+    --danger-border: #f0b4ae;
+    --demo: #8f2569;
+    --demo-soft: #fbe9f3;
+    --demo-border: #e7b3d1;
+    --muted: #333b45;
+    --muted-soft: #eceff4;
+    --muted-border: #d5dbe4;
+    --shadow: none;
+  }
+
+  @page { margin: 14mm 12mm; }
+
+  html { font-size: 11pt; }
+  body { background: #ffffff; color: #000000; font-size: 10pt; line-height: 1.45; }
+
+  .skip-link,
+  .sticky-bar,
+  .toc,
+  .no-print { display: none !important; }
+
+  .container { max-width: none; padding: 0; }
+  .page-header { padding-top: 0; }
+  .section { margin-top: 18px; scroll-margin-top: 0; }
+  .section-head h2 { break-after: avoid; page-break-after: avoid; }
+
+  .card,
+  .chart-card,
+  .table-wrap,
+  .data-table tbody tr,
+  .metric-card,
+  .ai-item,
+  .digest-card { break-inside: avoid; page-break-inside: avoid; }
+
+  .card,
+  .table-wrap,
+  .chart-card { box-shadow: none; }
+
+  .metric-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .metric-value { font-size: 1.35rem; }
+  .chart-grid { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 10px; }
+  .data-table { font-size: 9pt; }
+  .data-table thead th { background: #f2f4f7; }
+
+  a { color: #000000; text-decoration: underline; }
+  .print-url::after {
+    content: " (" attr(href) ")";
+    font-size: .85em;
+    color: #444444;
+    word-break: break-all;
+  }
+
+  body[data-watermark]::before { opacity: .05; }
+  .page-footer { margin-top: 20px; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳到正文</a>
+
+<div class="page-shell" id="page-shell">
+
+  <div class="status-ribbon" id="status-ribbon" hidden>
+    <div class="container" id="status-ribbon-text"></div>
+  </div>
+
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow">
+        <span class="repo" id="report-repo"></span>
+        <span class="date-chip" id="report-date-chip"></span>
+        <span id="report-tz"></span>
+      </p>
+      <h1 id="report-title">社区活动日报</h1>
+      <div class="badge-row" id="badge-row"></div>
+
+      <dl class="meta-grid" id="meta-grid"></dl>
+
+      <section class="caveat-panel" aria-labelledby="caveat-heading">
+        <h2 class="caveat-heading" id="caveat-heading">阅读口径（始终适用）</h2>
+        <ul class="caveat-list">
+          <li>
+            <strong>活动 ≠ 研究进展</strong>
+            <span>评论、线程与账号计数只说明当日有人发言，不代表数学或工程结论。</span>
+          </li>
+          <li>
+            <strong>声明任务关联未验证</strong>
+            <span>标题中的任务 ID 只是声明，未与任务目录核验。</span>
+          </li>
+          <li>
+            <strong>AI 仅辅助</strong>
+            <span>AI 只给辅助主题、短摘要、风险候选与来源节点，不确认成果、缺陷或任务状态。</span>
+          </li>
+        </ul>
+      </section>
+
+      <nav class="toc" aria-label="章节导航">
+        <ul class="toc-list">
+          <li><a href="#sec-activity">活动事实</a></li>
+          <li><a href="#sec-trend">近 7 日趋势</a></li>
+          <li><a href="#sec-tasks">声明任务活动</a></li>
+          <li><a href="#sec-queues">无响应 / 停滞队列</a></li>
+          <li><a href="#sec-high">评论增量较高讨论</a></li>
+          <li><a href="#sec-ai">AI 辅助阅读</a></li>
+          <li><a href="#sec-digest">长线程摘要</a></li>
+          <li><a href="#sec-refs">引用与参考</a></li>
+          <li><a href="#sec-quality">数据质量与口径</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div class="sticky-bar" id="sticky-bar" hidden>
+    <div class="container sticky-inner">
+      <span id="sticky-status"></span>
+      <ul class="sticky-caveats">
+        <li>活动 ≠ 研究进展</li>
+        <li>声明任务关联未验证</li>
+        <li>AI 仅辅助</li>
+      </ul>
+      <span class="caveat-compact">活动 ≠ 研究进展 · 声明关联未验证 · AI 仅辅助</span>
+    </div>
+  </div>
+
+  <main class="container" id="main-content">
+
+    <section class="section" id="sec-activity" aria-labelledby="h-activity">
+      <div class="section-head">
+        <h2 id="h-activity"><span class="sec-index" aria-hidden="true">01</span>活动事实</h2>
+        <p class="section-note">按报告时区的自然日统计；数字 0 表示当日没有新增，不代表没有存量。</p>
+      </div>
+      <div class="metric-grid" id="activity-cards"></div>
+    </section>
+
+    <section class="section" id="sec-trend" aria-labelledby="h-trend">
+      <div class="section-head">
+        <h2 id="h-trend"><span class="sec-index" aria-hidden="true">02</span>近 7 日趋势</h2>
+        <p class="section-note">原生 SVG 绘制，不依赖图表库；数值同时提供数据表。</p>
+      </div>
+      <p class="note-line" id="trend-note"></p>
+      <div class="chart-grid" id="trend-charts"></div>
+      <details class="disclosure" id="trend-details">
+        <summary id="trend-summary">查看趋势数据表</summary>
+        <div id="trend-table"></div>
+      </details>
+    </section>
+
+    <section class="section" id="sec-tasks" aria-labelledby="h-tasks">
+      <div class="section-head">
+        <h2 id="h-tasks"><span class="sec-index" aria-hidden="true">03</span>声明任务活动</h2>
+        <p class="section-note">按当前标题中的声明任务 ID 归集当日活跃线程；关联未与任务目录核验。</p>
+      </div>
+      <div class="stack">
+        <div class="card card-pad" id="task-attribution"></div>
+        <div id="tasks-table"></div>
+      </div>
+    </section>
+
+    <section class="section" id="sec-queues" aria-labelledby="h-queues">
+      <div class="section-head">
+        <h2 id="h-queues"><span class="sec-index" aria-hidden="true">04</span>无响应 / 停滞队列</h2>
+        <p class="section-note">队列是提示，不是结论；open Issue 不等于积压。</p>
+      </div>
+      <div class="stack">
+        <div id="queue-noresp"></div>
+        <div class="card card-pad" id="issue-age"></div>
+        <div id="queue-stale"></div>
+      </div>
+    </section>
+
+    <section class="section" id="sec-high" aria-labelledby="h-high">
+      <div class="section-head">
+        <h2 id="h-high"><span class="sec-index" aria-hidden="true">05</span>评论增量较高讨论</h2>
+        <p class="section-note">当日评论增量较高的线程；顺序与后端一致，未做二次排序。</p>
+      </div>
+      <div id="high-activity-table"></div>
+    </section>
+
+    <section class="section" id="sec-ai" aria-labelledby="h-ai">
+      <div class="section-head">
+        <h2 id="h-ai"><span class="sec-index" aria-hidden="true">06</span>AI 辅助阅读</h2>
+        <p class="section-note">AI 输出仅用于辅助阅读，不确认成果、缺陷、主任务或任务状态。</p>
+      </div>
+      <div class="stack">
+        <div class="card card-pad" id="ai-summary"></div>
+        <div class="stack" id="ai-items"></div>
+      </div>
+    </section>
+
+    <section class="section" id="sec-digest" aria-labelledby="h-digest">
+      <div class="section-head">
+        <h2 id="h-digest"><span class="sec-index" aria-hidden="true">07</span>长线程摘要</h2>
+        <p class="section-note">可能阻塞与未决问题，均附来源节点 ID 与原文引用；属于辅助线索，不是结论。</p>
+      </div>
+      <div class="stack" id="digest-items"></div>
+    </section>
+
+    <section class="section" id="sec-refs" aria-labelledby="h-refs">
+      <div class="section-head">
+        <h2 id="h-refs"><span class="sec-index" aria-hidden="true">08</span>引用与参考</h2>
+        <p class="section-note">后端给出的引用记录，关联到来源节点 ID；未验证其内容。</p>
+      </div>
+      <div class="card card-pad" id="references-list"></div>
+    </section>
+
+    <section class="section" id="sec-quality" aria-labelledby="h-quality">
+      <div class="section-head">
+        <h2 id="h-quality"><span class="sec-index" aria-hidden="true">09</span>数据质量与口径</h2>
+        <p class="section-note">source_coverage 与 AI 覆盖率是两个独立指标，请勿混用。</p>
+      </div>
+      <div class="split-grid">
+        <div class="card card-pad" id="quality-coverage"></div>
+        <div class="card card-pad" id="quality-notes"></div>
+      </div>
+      <div class="card card-pad" style="margin-top:12px;">
+        <h3 class="card-title">固定口径说明</h3>
+        <ul class="definition-list">
+          <li><strong>活动量不是研究进展。</strong>评论数、线程数与账号数只说明当日有人发言。</li>
+          <li><strong>标题任务 ID 是声明关联。</strong>未与任务目录核验；attribution_basis 为 current_title 时尤其如此。</li>
+          <li><strong>open Issue 不等于积压。</strong>无响应队列与年龄分布只是提示。</li>
+          <li><strong>AI 仅辅助。</strong>只输出辅助主题、短摘要、风险候选与来源节点 ID，不确认成果、缺陷、主任务或任务状态。</li>
+          <li><strong>时间口径。</strong>内部使用 UTC，按报告时区的半开自然日区间归集；编辑不增加活动。</li>
+          <li><strong>未采集 Issue Events。</strong>因此本报告不输出 resolved / closed 趋势。</li>
+          <li><strong>只读统计。</strong>本项目不在主站创建或修改任何内容。</li>
+        </ul>
+      </div>
+      <div class="card card-pad" style="margin-top:12px;" id="quality-meta"></div>
+    </section>
+
+  </main>
+
+  <footer class="page-footer">
+    <div class="container">
+      <p class="footer-line" id="footer-line"></p>
+      <p class="footer-note">本页为自包含单文件：不请求任何外部 CSS / JS / 字体 / 图片。动态文本一律通过 textContent 或安全的 DOM API 写入，外链统一使用 rel="noopener noreferrer"。</p>
+    </div>
+  </footer>
+
+</div>
+
+<div class="notice-wrap" id="notice-wrap">
+  <div class="container">
+    <div class="card notice-card" id="notice-card">
+      <p class="eyebrow">community-analytics · 日报模板</p>
+      <h2 id="notice-title">这是日报模板，尚未注入数据</h2>
+      <div id="notice-body">
+        <p>当前文件是 <span class="mono">web/report.template.html</span>，本身不包含任何统计结果。请由后端生成后再打开生成后的 HTML。</p>
+        <pre>python goldbach_daily.py report --date YYYY-MM-DD --timezone Asia/Shanghai --db var/analytics.sqlite3 --template web/report.template.html --output data</pre>
+        <p>生成后的 HTML 可以离线双击阅读，不依赖任何外部资源。想先看视觉效果，可打开 <span class="mono">web/preview.html</span>（由示例数据注入）。</p>
+      </div>
+      <p class="notice-detail" id="notice-detail" hidden></p>
+      <noscript>
+        <p>本页面需要 JavaScript 才能把注入的 JSON 渲染成日报；请启用 JavaScript 后刷新。</p>
+      </noscript>
+    </div>
+  </div>
+</div>
+
+<script id="report-data" type="application/json">{"schema_version":"1.0","report":{"title":"Goldbach 社区活动日报（示例）","date":"2026-12-08","timezone":"Asia/Shanghai","window_start_utc":"2026-12-07T16:00:00Z","window_end_utc":"2026-12-08T16:00:00Z","generated_at":"2026-12-08T16:20:00Z","collection_started_at":"2026-12-08T16:15:00Z","collection_finished_at":"2026-12-08T16:19:30Z","report_version":1,"supersedes":null,"status":"demo","repo":"CGandGameEngineLearner/goldbach-proofs"},"activity":{"issues_new":3,"issue_comments_new":7,"discussions_new":5,"discussion_top_level_comments_new":18,"discussion_replies_new":11,"active_threads":21,"active_accounts":9},"trend":[{"date":"2026-12-02","issues_new":1,"discussions_new":2,"comments_new":8,"replies_new":3},{"date":"2026-12-03","issues_new":0,"discussions_new":4,"comments_new":11,"replies_new":5},{"date":"2026-12-04","issues_new":2,"discussions_new":1,"comments_new":6,"replies_new":1},{"date":"2026-12-05","issues_new":1,"discussions_new":3,"comments_new":14,"replies_new":8},{"date":"2026-12-06","issues_new":0,"discussions_new":0,"comments_new":0,"replies_new":0},{"date":"2026-12-07","issues_new":4,"discussions_new":6,"comments_new":20,"replies_new":9},{"date":"2026-12-08","issues_new":3,"discussions_new":5,"comments_new":25,"replies_new":11}],"task_attribution":{"unique_title_id":14,"multiple_title_ids":2,"no_title_id":4,"malformed_title_id":1,"attribution_basis":"current_title","note":"仅表示当前标题中的声明关联，未与任务目录核验；统计单位为当日活跃线程。"},"tasks":[{"declared_task_id":"L-goldbach-demo-proof-001","new_threads":1,"new_top_level_comments":7,"new_replies":4,"commenting_accounts":4,"thread_urls":["https://example.invalid/discussions/100001"],"attribution_basis":"current_title"},{"declared_task_id":"L-goldbach-demo-lean-002","new_threads":0,"new_top_level_comments":5,"new_replies":2,"commenting_accounts":3,"thread_urls":["https://example.invalid/discussions/100002"],"attribution_basis":"current_title"},{"declared_task_id":"L-goldbach-demo-literature-003","new_threads":2,"new_top_level_comments":2,"new_replies":1,"commenting_accounts":2,"thread_urls":["https://example.invalid/discussions/100003","https://example.invalid/discussions/100004"],"attribution_basis":"current_title"}],"queues":{"no_non_author_response_24h":[{"source":"issue","number":100005,"title":"示例：冻结命题中的区间条件需要复核","url":"https://example.invalid/issues/100005","created_at":"2026-12-07T12:00:00Z","age_hours":28.3,"declared_task_id":"L-goldbach-demo-statement-004"},{"source":"discussion","number":100006,"title":"示例：请求协助检查一个 Lean 归约","url":"https://example.invalid/discussions/100006","created_at":"2026-12-07T14:00:00Z","age_hours":26.3,"declared_task_id":null}],"open_issue_age":{"total":42,"0_7_days":12,"8_30_days":15,"31_90_days":9,"over_90_days":6},"stale_open_issues":[{"number":100007,"title":"示例：长期无新内容的平台问题复核候选","url":"https://example.invalid/issues/100007","created_at":"2026-09-01T00:00:00Z","last_content_at":"2026-10-15T08:00:00Z","days_inactive":54,"declared_task_id":null}]},"high_activity_threads":[{"source":"discussion","number":100001,"title":"L-goldbach-demo-proof-001","url":"https://example.invalid/discussions/100001","declared_task_id":"L-goldbach-demo-proof-001","native_category":"General","new_top_level_comments":7,"new_replies":4,"commenting_accounts":4},{"source":"discussion","number":100002,"title":"L-goldbach-demo-lean-002","url":"https://example.invalid/discussions/100002","declared_task_id":"L-goldbach-demo-lean-002","native_category":"Ideas","new_top_level_comments":5,"new_replies":2,"commenting_accounts":3}],"ai":{"status":"demo","model":"deepseek-demo","prompt_version":"v1","eligible":12,"reviewed":9,"pending":2,"failed":1,"withheld_sensitive":1,"items":[{"source":"discussion","number":100001,"url":"https://example.invalid/discussions/100001","auxiliary_topic":"证明路线与进展","summary_zh":"示例摘要：讨论比较两条归约路线，并指出一个待补充的有限和估计。此摘要仅用于辅助阅读。","risk_flags":[],"source_node_ids":["DEMO_NODE_001","DEMO_NODE_002"]},{"source":"issue","number":100005,"url":"https://example.invalid/issues/100005","auxiliary_topic":"命题与数学讨论","summary_zh":"示例摘要：报告者认为区间端点可能影响命题适用范围，尚无维护者确认。","risk_flags":[],"source_node_ids":["DEMO_NODE_003"]}]},"long_thread_digest":{"items":[{"title":"L-goldbach-demo-proof-001","url":"https://example.invalid/discussions/100001","possible_blockers":[{"text":"示例：有限区间到无界尾段的估计仍缺少输入。","source_node_ids":["DEMO_NODE_002"],"quote":"这里仍需一个无界尾段估计"}],"open_questions":[{"text":"示例：现有模块能否覆盖端点情形？","source_node_ids":["DEMO_NODE_002"],"quote":"端点情形是否已被覆盖？"}]}]},"references":[{"url":"https://example.invalid/pull/100008","kind":"pr","source_node_id":"DEMO_NODE_001"},{"url":"https://example.invalid/paper","kind":"publication","source_node_id":"DEMO_NODE_002"}],"quality":{"source_coverage":{"issues":1.0,"discussions":1.0},"pagination_complete":true,"notes":["这是用于验证模板的虚构示例数据，不代表主站真实统计。","活动量不代表研究进展；AI 输出不代表数学或平台事实。"]}}</script>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =======================================================
+   * 常量与状态映射
+   * ======================================================= */
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  var MINUS = '\u2212';
+  /* 占位符在文件中只出现一次（上方 script#report-data 内）。
+     这里用拼接字符串检测“模板未填充”状态，避免占位符出现第二次。 */
+  var PLACEHOLDER = '__REPORT_DATA' + '_JSON__';
+
+  var STATUS = {
+    demo: {
+      tone: 'demo',
+      label: '示例数据',
+      watermark: '示例数据',
+      ribbon: '示例数据：本页数字来自虚构样例，只用于验证日报模板，不代表主站真实统计。'
+    },
+    provisional: {
+      tone: 'warn',
+      label: '临时数据',
+      watermark: '临时数据',
+      ribbon: '临时数据：当前采集未能证明完整覆盖全部嵌套回复，数字可能在后续对账后修订。'
+    },
+    incomplete: {
+      tone: 'danger',
+      label: '数据不完整',
+      watermark: '数据不完整',
+      ribbon: '数据不完整：采集未能覆盖全部内容（分页中断、限流或错误），请勿据此下结论。'
+    },
+    ok: { tone: 'ok', label: '正式数据', watermark: '', ribbon: '正式数据：采集与分页均已完成。' },
+    final: { tone: 'ok', label: '正式数据', watermark: '', ribbon: '正式数据：采集与分页均已完成。' },
+    complete: { tone: 'ok', label: '正式数据', watermark: '', ribbon: '正式数据：采集与分页均已完成。' },
+    production: { tone: 'ok', label: '正式数据', watermark: '', ribbon: '正式数据：采集与分页均已完成。' }
+  };
+
+  var AI_STATUS = {
+    demo: { tone: 'demo', label: '示例输出' },
+    disabled: { tone: 'muted', label: '未启用' },
+    off: { tone: 'muted', label: '未启用' },
+    none: { tone: 'muted', label: '未启用' },
+    enabled: { tone: 'ok', label: '已启用' },
+    ok: { tone: 'ok', label: '已启用' },
+    active: { tone: 'ok', label: '已启用' },
+    partial: { tone: 'warn', label: '部分完成' },
+    error: { tone: 'danger', label: '出错' },
+    failed: { tone: 'danger', label: '出错' }
+  };
+
+  var SOURCE_LABEL = { issue: 'Issue', discussion: 'Discussion', pr: 'PR', publication: '出版物' };
+
+  /* =======================================================
+   * 基础工具
+   * ======================================================= */
+  function byId(id) { return document.getElementById(id); }
+
+  function isObject(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
+
+  function arr(v) { return Array.isArray(v) ? v : []; }
+
+  function str(v) {
+    if (v === null || v === undefined) return '';
+    if (typeof v === 'string') return v;
+    if (typeof v === 'number' || typeof v === 'boolean') return String(v);
+    return '';
+  }
+
+  function num(v) {
+    if (typeof v === 'number') return isFinite(v) ? v : null;
+    if (typeof v === 'string' && v.trim() !== '') {
+      var n = Number(v);
+      if (isFinite(n)) return n;
+    }
+    return null;
+  }
+
+  /* 计数：非负整数；缺失返回 null（与 0 区分） */
+  function count(v) {
+    var n = num(v);
+    if (n === null) return null;
+    return Math.max(0, Math.round(n));
+  }
+
+  var intFormatter = null;
+  try { intFormatter = new Intl.NumberFormat('zh-CN'); } catch (e) { intFormatter = null; }
+
+  function formatInt(n) {
+    if (n === null || n === undefined) return '—';
+    if (intFormatter) return intFormatter.format(n);
+    var s = String(Math.round(n));
+    return s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  function fmtCount(v) {
+    var n = count(v);
+    return n === null ? '—' : formatInt(n);
+  }
+
+  function fmtPct(ratio) {
+    if (ratio === null || ratio === undefined || !isFinite(ratio)) return '—';
+    var p = Math.max(0, Math.min(100, ratio * 100));
+    var s = Math.abs(p - Math.round(p)) < 0.05 ? String(Math.round(p)) : p.toFixed(1);
+    return s + '%';
+  }
+
+  function fmtHours(v) {
+    var n = num(v);
+    if (n === null) return '—';
+    var s = (Math.round(n * 10) / 10).toFixed(1);
+    if (s.slice(-2) === '.0') s = s.slice(0, -2);
+    return s + ' 小时';
+  }
+
+  function fmtDays(v) {
+    var n = num(v);
+    if (n === null) return '—';
+    return formatInt(Math.max(0, Math.round(n))) + ' 天';
+  }
+
+  function signed(n) {
+    if (n > 0) return '+' + formatInt(n);
+    if (n < 0) return MINUS + formatInt(Math.abs(n));
+    return '0';
+  }
+
+  /* ---------- 时间 ---------- */
+  var partFormatters = {};
+
+  function getPartsFormatter(tz) {
+    if (Object.prototype.hasOwnProperty.call(partFormatters, tz)) return partFormatters[tz];
+    var f = null;
+    try {
+      f = new Intl.DateTimeFormat('zh-CN', {
+        timeZone: tz,
+        hourCycle: 'h23',
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+      });
+    } catch (e) { f = null; }
+    partFormatters[tz] = f;
+    return f;
+  }
+
+  function dateParts(iso, tz) {
+    var d = (typeof iso === 'string' || typeof iso === 'number') ? new Date(iso) : null;
+    if (!d || isNaN(d.getTime())) return null;
+    var f = getPartsFormatter(tz) || getPartsFormatter('UTC');
+    if (!f || typeof f.formatToParts !== 'function') return null;
+    var out = {};
+    try {
+      f.formatToParts(d).forEach(function (p) { out[p.type] = p.value; });
+    } catch (e) { return null; }
+    if (!out.year || !out.month || !out.day) return null;
+    return out;
+  }
+
+  /* mode: 'full' | 'date' | 'short' | 'time' */
+  function fmtTime(iso, tz, mode) {
+    var raw = str(iso);
+    if (!raw) return '—';
+    var p = dateParts(raw, tz);
+    if (!p) return raw;
+    var hh = p.hour === '24' ? '00' : p.hour;
+    var date = p.year + '-' + p.month + '-' + p.day;
+    var time = hh + ':' + p.minute;
+    if (mode === 'date') return date;
+    if (mode === 'time') return time;
+    if (mode === 'short') return p.month + '-' + p.day + ' ' + time;
+    return date + ' ' + time;
+  }
+
+  function fmtDuration(startIso, endIso) {
+    var a = dateParts(startIso, 'UTC');
+    var b = dateParts(endIso, 'UTC');
+    if (!a || !b) return '';
+    var ms = new Date(endIso).getTime() - new Date(startIso).getTime();
+    if (!isFinite(ms) || ms < 0) return '';
+    var totalSec = Math.round(ms / 1000);
+    var h = Math.floor(totalSec / 3600);
+    var m = Math.floor((totalSec % 3600) / 60);
+    var s = totalSec % 60;
+    var parts = [];
+    if (h) parts.push(h + ' 小时');
+    if (m) parts.push(m + ' 分');
+    if (s || !parts.length) parts.push(s + ' 秒');
+    return parts.join(' ');
+  }
+
+  /* ---------- 安全 DOM ---------- */
+  function joinCls() {
+    var out = [];
+    for (var i = 0; i < arguments.length; i++) {
+      if (arguments[i]) out.push(arguments[i]);
+    }
+    return out.join(' ');
+  }
+
+  function appendKids(node, kids) {
+    if (kids === null || kids === undefined || kids === false) return;
+    if (Array.isArray(kids)) {
+      for (var i = 0; i < kids.length; i++) appendKids(node, kids[i]);
+      return;
+    }
+    if (kids instanceof Node) { node.appendChild(kids); return; }
+    node.appendChild(document.createTextNode(String(kids)));
+  }
+
+  function el(tag, props, kids) {
+    var node = document.createElement(tag);
+    if (props) {
+      var keys = Object.keys(props);
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        var v = props[k];
+        if (v === null || v === undefined || v === false) continue;
+        if (k === 'class') node.className = v;
+        else if (k === 'text') node.textContent = String(v);
+        else node.setAttribute(k, String(v));
+      }
+    }
+    appendKids(node, kids);
+    return node;
+  }
+
+  function svgEl(tag, attrs, kids) {
+    var node = document.createElementNS(SVG_NS, tag);
+    if (attrs) {
+      var keys = Object.keys(attrs);
+      for (var i = 0; i < keys.length; i++) {
+        var v = attrs[keys[i]];
+        if (v === null || v === undefined || v === false) continue;
+        node.setAttribute(keys[i], String(v));
+      }
+    }
+    appendKids(node, kids);
+    return node;
+  }
+
+  function clearNode(node) { if (node) node.textContent = ''; }
+
+  /* 只允许绝对 http(s) 地址；其余一律降级为纯文本 */
+  function safeUrl(raw) {
+    if (typeof raw !== 'string') return null;
+    var s = raw.trim();
+    if (!s) return null;
+    var u;
+    try { u = new URL(s); } catch (e) { return null; }
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
+    return u.href;
+  }
+
+  function link(rawUrl, label, cls) {
+    var href = safeUrl(rawUrl);
+    if (!href) {
+      return el('span', {
+        class: joinCls('link-broken', cls),
+        title: '链接不可用：不是绝对 http(s) 地址或无法解析'
+      }, label);
+    }
+    return el('a', {
+      class: joinCls('link', cls),
+      href: href,
+      target: '_blank',
+      rel: 'noopener noreferrer',
+      referrerpolicy: 'no-referrer',
+      title: href
+    }, label);
+  }
+
+  function urlLabel(href, index) {
+    try {
+      var u = new URL(href);
+      var path = u.pathname.replace(/^\/+/, '');
+      if (path) return path.length > 56 ? path.slice(0, 55) + '…' : path;
+      if (u.hostname) return u.hostname;
+    } catch (e) { /* 忽略 */ }
+    return '链接 ' + (index + 1);
+  }
+
+  /* ---------- 组件 ---------- */
+  function badge(text, tone, extraCls) {
+    return el('span', { class: joinCls('badge', 'tone-' + (tone || 'muted'), extraCls), text: text });
+  }
+
+  function chip(text, cls) {
+    return el('span', { class: joinCls('chip', cls), text: text });
+  }
+
+  function emptyState(text) {
+    return el('p', { class: 'empty-state', text: text });
+  }
+
+  function metaItem(label, value, hint) {
+    return el('div', { class: 'meta-item' }, [
+      el('dt', { text: label }),
+      el('dd', { class: 'meta-value' }, value),
+      hint ? el('dd', { class: 'meta-hint', text: hint }) : null
+    ]);
+  }
+
+  function statGrid(items) {
+    var dl = el('dl', { class: 'stat-grid' });
+    items.forEach(function (it) {
+      dl.appendChild(el('div', { class: joinCls('stat-item', it.tone ? 'tone-' + it.tone : '') }, [
+        el('dt', { text: it.label }),
+        el('dd', { class: 'stat-value', text: it.value }),
+        it.hint ? el('dd', { class: 'stat-hint', text: it.hint }) : null
+      ]));
+    });
+    return dl;
+  }
+
+  function segmentedBar(segs, opts) {
+    opts = opts || {};
+    var total = 0;
+    segs.forEach(function (s) { total += (s.value || 0); });
+
+    var wrap = el('div', { class: 'seg-block' });
+    var bar = el('div', { class: 'seg-bar', role: 'img' });
+    var labelParts = [];
+
+    segs.forEach(function (s) {
+      var v = s.value || 0;
+      labelParts.push(s.label + ' ' + formatInt(v) + (total > 0 ? '（' + fmtPct(v / total) + '）' : ''));
+      if (v <= 0 || total <= 0) return;
+      var seg = el('span', { class: joinCls('seg-seg', s.cls), title: s.label + '：' + formatInt(v) });
+      seg.style.width = (v / total * 100).toFixed(4) + '%';
+      bar.appendChild(seg);
+    });
+
+    bar.setAttribute('aria-label', (opts.ariaLabel || '分布') + '：' + labelParts.join('，') + '，合计 ' + formatInt(total));
+    wrap.appendChild(bar);
+
+    var legend = el('ul', { class: 'seg-legend' });
+    segs.forEach(function (s) {
+      var v = s.value || 0;
+      legend.appendChild(el('li', null, [
+        el('span', { class: joinCls('swatch', s.cls), 'aria-hidden': 'true' }),
+        el('span', { class: 'seg-name', text: s.label }),
+        el('span', { class: 'seg-val', text: formatInt(v) + (total > 0 ? ' · ' + fmtPct(v / total) : '') })
+      ]));
+    });
+    wrap.appendChild(legend);
+
+    if (opts.totalLabel) wrap.appendChild(el('p', { class: 'seg-total', text: opts.totalLabel }));
+    return wrap;
+  }
+
+  function miniBar(value, max) {
+    var wrap = el('span', { class: joinCls('mini-bar', value > 0 ? '' : 'is-zero'), 'aria-hidden': 'true' });
+    var fill = el('span', { class: 'mini-fill' });
+    var pct = (max > 0 && value > 0) ? Math.max(2, Math.min(100, value / max * 100)) : 0;
+    fill.style.width = pct.toFixed(2) + '%';
+    wrap.appendChild(fill);
+    return wrap;
+  }
+
+  /* columns: [{label, align, cls, tag, cell(row, index)}] */
+  function buildTable(cfg) {
+    var wrap = el('div', { class: 'table-wrap' });
+    var table = el('table', { class: 'data-table' });
+    if (cfg.caption) table.appendChild(el('caption', { text: cfg.caption }));
+
+    var thead = el('thead');
+    var headRow = el('tr');
+    cfg.columns.forEach(function (c) {
+      var th = el('th', { scope: 'col', class: joinCls(c.align === 'right' ? 'num' : '', c.headCls) });
+      th.appendChild(document.createTextNode(c.label));
+      if (c.tag) th.appendChild(el('span', { class: 'tag', text: c.tag }));
+      headRow.appendChild(th);
+    });
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+
+    var tbody = el('tbody');
+    cfg.rows.forEach(function (row, index) {
+      var tr = el('tr');
+      cfg.columns.forEach(function (c) {
+        var td = el('td', { class: joinCls(c.align === 'right' ? 'num' : '', c.cls) });
+        td.setAttribute('data-label', c.label + (c.tag ? '（' + c.tag + '）' : ''));
+        appendKids(td, c.cell(row, index));
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    return wrap;
+  }
+
+  function sourceBadge(source) {
+    var key = str(source).toLowerCase();
+    var label = SOURCE_LABEL[key] || str(source) || '未知';
+    var cls = key === 'issue' ? 'src-issue' : (key === 'discussion' ? 'src-discussion' : '');
+    return el('span', { class: joinCls('src-badge', cls), text: label });
+  }
+
+  function idCell(value) {
+    var s = str(value);
+    if (!s) return el('span', { class: 'muted-text', text: '未声明' });
+    return el('span', { class: 'mono', text: s });
+  }
+
+  function numberNode(value) {
+    var n = count(value);
+    if (n === null) return el('span', { class: 'missing-text', text: '—' });
+    if (n === 0) return el('span', { class: 'zero-text', text: '0' });
+    return document.createTextNode(formatInt(n));
+  }
+
+  /* =======================================================
+   * 图表（原生 SVG）
+   * ======================================================= */
+  function r2(v) { return Math.round(v * 100) / 100; }
+
+  function niceScale(maxValue) {
+    var max = Math.max(0, Math.ceil(maxValue));
+    if (max === 0) return { top: 1, step: 1, ticks: [0, 1] };
+    var raw = max / 4;
+    var mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    var norm = raw / mag;
+    var step = (norm <= 1 ? 1 : (norm <= 2 ? 2 : (norm <= 5 ? 5 : 10))) * mag;
+    step = Math.max(1, Math.round(step));
+    var top = Math.ceil(max / step) * step;
+    var ticks = [];
+    for (var v = 0; v <= top + 0.001; v += step) ticks.push(v);
+    return { top: top, step: step, ticks: ticks };
+  }
+
+  function shortDate(d) {
+    var s = str(d);
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
+    if (m) return m[2] + '-' + m[3];
+    return s.length > 10 ? s.slice(0, 10) : (s || '?');
+  }
+
+  function chartFrame(W, H, m, scale, title, desc) {
+    var plotW = W - m.left - m.right;
+    var plotH = H - m.top - m.bottom;
+    var baseY = m.top + plotH;
+    var kids = [];
+    kids.push(svgEl('title', null, title));
+    kids.push(svgEl('desc', null, desc));
+    scale.ticks.forEach(function (t) {
+      var y = baseY - (t / scale.top) * plotH;
+      kids.push(svgEl('line', {
+        x1: m.left, x2: m.left + plotW, y1: r2(y), y2: r2(y),
+        class: t === 0 ? 'axis-line' : 'grid-line'
+      }));
+      kids.push(svgEl('text', {
+        x: m.left - 8, y: r2(y + 4), 'text-anchor': 'end', class: 'axis-text'
+      }, formatInt(t)));
+    });
+    return { W: W, H: H, m: m, plotW: plotW, plotH: plotH, baseY: baseY, kids: kids, scale: scale };
+  }
+
+  /* 堆叠柱：a 在下、b 在上 */
+  function buildStackedChart(points, opt) {
+    var W = 720, H = 320;
+    var m = { top: 54, right: 16, bottom: 44, left: 46 };
+    var maxTotal = 0;
+    points.forEach(function (p) { maxTotal = Math.max(maxTotal, p.a + p.b); });
+    var scale = niceScale(maxTotal);
+    var frame = chartFrame(W, H, m, scale, opt.title, opt.desc);
+
+    var n = points.length;
+    var slot = frame.plotW / n;
+    var barW = Math.max(6, Math.min(46, slot * 0.58));
+    var labelEvery = n > 14 ? Math.ceil(n / 10) : 1;
+
+    points.forEach(function (p, i) {
+      var cx = frame.m.left + slot * i + slot / 2;
+      var x = cx - barW / 2;
+      var ha = (p.a / scale.top) * frame.plotH;
+      var hb = (p.b / scale.top) * frame.plotH;
+      var total = p.a + p.b;
+
+      if (p.isReportDay) {
+        frame.kids.push(svgEl('rect', {
+          x: r2(frame.m.left + slot * i + 3), y: r2(frame.m.top - 8),
+          width: r2(Math.max(2, slot - 6)), height: r2(frame.plotH + 8), rx: 4, class: 'today-band'
+        }));
+        frame.kids.push(svgEl('text', {
+          x: r2(cx), y: r2(frame.m.top - 24), 'text-anchor': 'middle', class: 'today-text'
+        }, '报告日'));
+      }
+
+      var g = svgEl('g', { class: 'bar-group' });
+      g.appendChild(svgEl('title', null,
+        (str(p.date) || '未提供日期') + '：' + opt.aName + ' ' + formatInt(p.a) +
+        '，' + opt.bName + ' ' + formatInt(p.b) + '，合计 ' + formatInt(total)));
+      if (ha > 0) {
+        g.appendChild(svgEl('rect', { x: r2(x), y: r2(frame.baseY - ha), width: r2(barW), height: r2(ha), class: 'bar bar-a' }));
+      }
+      if (hb > 0) {
+        var gap = (ha > 0 && hb > 3) ? 1.5 : 0;
+        g.appendChild(svgEl('rect', {
+          x: r2(x), y: r2(frame.baseY - ha - hb + gap), width: r2(barW),
+          height: r2(Math.max(1, hb - gap)), rx: 2, class: 'bar bar-b'
+        }));
+      }
+      g.appendChild(svgEl('text', {
+        x: r2(cx), y: r2(frame.baseY - ha - hb - 7), 'text-anchor': 'middle',
+        class: total === 0 ? 'value-text is-zero' : 'value-text'
+      }, formatInt(total)));
+      frame.kids.push(g);
+
+      if (i % labelEvery === 0) {
+        frame.kids.push(svgEl('text', {
+          x: r2(cx), y: frame.baseY + 20, 'text-anchor': 'middle', class: 'axis-text'
+        }, shortDate(p.date)));
+      }
+    });
+
+    return svgEl('svg', {
+      class: 'chart-svg', viewBox: '0 0 ' + W + ' ' + H,
+      role: 'img', 'aria-label': opt.ariaLabel
+    }, frame.kids);
+  }
+
+  /* 分组柱：a 与 b 并排 */
+  function buildGroupedChart(points, opt) {
+    var W = 560, H = 320;
+    var m = { top: 54, right: 12, bottom: 44, left: 40 };
+    var maxV = 0;
+    points.forEach(function (p) { maxV = Math.max(maxV, p.a, p.b); });
+    var scale = niceScale(maxV);
+    var frame = chartFrame(W, H, m, scale, opt.title, opt.desc);
+
+    var n = points.length;
+    var slot = frame.plotW / n;
+    var groupW = Math.max(10, Math.min(42, slot * 0.62));
+    var each = Math.max(4, (groupW - 3) / 2);
+    var labelEvery = n > 14 ? Math.ceil(n / 10) : 1;
+
+    points.forEach(function (p, i) {
+      var cx = frame.m.left + slot * i + slot / 2;
+      var xa = cx - groupW / 2;
+      var xb = xa + each + 3;
+      var ha = (p.a / scale.top) * frame.plotH;
+      var hb = (p.b / scale.top) * frame.plotH;
+
+      if (p.isReportDay) {
+        frame.kids.push(svgEl('rect', {
+          x: r2(frame.m.left + slot * i + 3), y: r2(frame.m.top - 8),
+          width: r2(Math.max(2, slot - 6)), height: r2(frame.plotH + 8), rx: 4, class: 'today-band'
+        }));
+        frame.kids.push(svgEl('text', {
+          x: r2(cx), y: r2(frame.m.top - 24), 'text-anchor': 'middle', class: 'today-text'
+        }, '报告日'));
+      }
+
+      var g = svgEl('g', { class: 'bar-group' });
+      g.appendChild(svgEl('title', null,
+        (str(p.date) || '未提供日期') + '：' + opt.aName + ' ' + formatInt(p.a) +
+        '，' + opt.bName + ' ' + formatInt(p.b)));
+      if (ha > 0) {
+        g.appendChild(svgEl('rect', { x: r2(xa), y: r2(frame.baseY - ha), width: r2(each), height: r2(ha), rx: 2, class: 'bar bar-c' }));
+      }
+      if (hb > 0) {
+        g.appendChild(svgEl('rect', { x: r2(xb), y: r2(frame.baseY - hb), width: r2(each), height: r2(hb), rx: 2, class: 'bar bar-d' }));
+      }
+      g.appendChild(svgEl('text', {
+        x: r2(xa + each / 2), y: r2(frame.baseY - ha - 6), 'text-anchor': 'middle',
+        class: p.a === 0 ? 'value-text small is-zero' : 'value-text small'
+      }, formatInt(p.a)));
+      g.appendChild(svgEl('text', {
+        x: r2(xb + each / 2), y: r2(frame.baseY - hb - 6), 'text-anchor': 'middle',
+        class: p.b === 0 ? 'value-text small is-zero' : 'value-text small'
+      }, formatInt(p.b)));
+      frame.kids.push(g);
+
+      if (i % labelEvery === 0) {
+        frame.kids.push(svgEl('text', {
+          x: r2(cx), y: frame.baseY + 20, 'text-anchor': 'middle', class: 'axis-text'
+        }, shortDate(p.date)));
+      }
+    });
+
+    return svgEl('svg', {
+      class: 'chart-svg', viewBox: '0 0 ' + W + ' ' + H,
+      role: 'img', 'aria-label': opt.ariaLabel
+    }, frame.kids);
+  }
+
+  function chartPanel(o) {
+    var fig = el('figure', { class: 'card chart-card' });
+    fig.appendChild(el('figcaption', null, [
+      el('h3', { class: 'chart-title', text: o.title }),
+      el('p', { class: 'chart-sub', text: o.sub })
+    ]));
+    if (o.legend && o.legend.length) {
+      var ul = el('ul', { class: 'legend' });
+      o.legend.forEach(function (item) {
+        ul.appendChild(el('li', null, [
+          el('span', { class: joinCls('swatch', item.cls), 'aria-hidden': 'true' }),
+          el('span', { text: item.label })
+        ]));
+      });
+      fig.appendChild(ul);
+    }
+    fig.appendChild(o.svg);
+    if (o.foot) fig.appendChild(el('p', { class: 'chart-foot', text: o.foot }));
+    return fig;
+  }
+
+  /* =======================================================
+   * 各区块渲染
+   * ======================================================= */
+  function statusInfo(raw) {
+    var key = str(raw).trim().toLowerCase();
+    if (STATUS[key]) return STATUS[key];
+    if (!key) {
+      return {
+        tone: 'muted', label: '状态未提供', watermark: '',
+        ribbon: '后端未提供报告状态，请结合数据质量说明判断可用性。'
+      };
+    }
+    return {
+      tone: 'muted',
+      label: '状态：' + str(raw),
+      watermark: '非正式数据',
+      ribbon: '后端给出的报告状态为“' + str(raw) + '”，模板未内置该状态，请以数据质量说明为准。'
+    };
+  }
+
+  function aiStatusInfo(raw) {
+    var key = str(raw).trim().toLowerCase();
+    if (AI_STATUS[key]) return AI_STATUS[key];
+    return { tone: 'muted', label: key ? str(raw) : '未提供' };
+  }
+
+  function renderHeader(report, quality, ai, tz, status) {
+    var title = str(report.title) || '社区活动日报';
+    byId('report-title').textContent = title;
+    document.title = title + (report.date ? ' · ' + str(report.date) : '');
+
+    var repo = str(report.repo);
+    byId('report-repo').textContent = repo || '未提供仓库标识';
+    byId('report-date-chip').textContent = str(report.date) || '未提供日期';
+    byId('report-tz').textContent = '时区 ' + tz;
+
+    var ribbonText = status.ribbon;
+    if (quality.pagination_complete === false) {
+      ribbonText += ' 分页未完成（pagination_complete = false）。';
+    }
+    var ribbon = byId('status-ribbon');
+    byId('status-ribbon-text').textContent = ribbonText;
+    ribbon.className = 'status-ribbon tone-' + status.tone;
+    ribbon.hidden = false;
+
+    var badges = byId('badge-row');
+    badges.appendChild(badge(status.label, status.tone, 'status-badge'));
+    if (quality.pagination_complete === false) badges.appendChild(badge('分页不完整', 'danger'));
+    else if (quality.pagination_complete === true) badges.appendChild(badge('分页完整', 'ok'));
+    if (report.supersedes !== null && report.supersedes !== undefined && str(report.supersedes) !== '') {
+      badges.appendChild(badge('修订版 · 替代 v' + str(report.supersedes), 'warn'));
+    }
+    var aiInfo = aiStatusInfo(ai.status);
+    badges.appendChild(badge('AI：' + aiInfo.label, aiInfo.tone));
+
+    var startRaw = str(report.window_start_utc);
+    var endRaw = str(report.window_end_utc);
+    var collectDuration = fmtDuration(report.collection_started_at, report.collection_finished_at);
+
+    var meta = byId('meta-grid');
+    meta.appendChild(metaItem('统计窗口（' + tz + '）',
+      fmtTime(startRaw, tz) + ' → ' + fmtTime(endRaw, tz),
+      '左闭右开 · UTC ' + (startRaw || '—') + ' → ' + (endRaw || '—')));
+    meta.appendChild(metaItem('采集区间',
+      fmtTime(report.collection_started_at, tz, 'short') + ' → ' + fmtTime(report.collection_finished_at, tz, 'time'),
+      collectDuration ? '用时 ' + collectDuration : 'UTC ' + (str(report.collection_started_at) || '—')));
+    meta.appendChild(metaItem('生成时间',
+      fmtTime(report.generated_at, tz),
+      'UTC ' + (str(report.generated_at) || '—')));
+    meta.appendChild(metaItem('报告版本',
+      'v' + (str(report.report_version) || '—'),
+      (report.supersedes !== null && report.supersedes !== undefined && str(report.supersedes) !== '')
+        ? '替代 v' + str(report.supersedes)
+        : '无替代版本'));
+
+    var stickyStatus = byId('sticky-status');
+    stickyStatus.appendChild(badge(status.label, status.tone));
+    byId('sticky-bar').hidden = false;
+  }
+
+  function trendDelta(trend, reportDate) {
+    if (!reportDate) return null;
+    var idx = -1;
+    for (var i = 0; i < trend.length; i++) {
+      if (isObject(trend[i]) && str(trend[i].date) === reportDate) { idx = i; break; }
+    }
+    if (idx <= 0) return null;
+    var cur = trend[idx];
+    var prev = trend[idx - 1];
+    if (!isObject(prev)) return null;
+    var a = count(cur.comments_new), b = count(cur.replies_new);
+    var c = count(prev.comments_new), d = count(prev.replies_new);
+    if (a === null || b === null || c === null || d === null) return null;
+    return { delta: (a + b) - (c + d), prevDate: str(prev.date) };
+  }
+
+  function renderActivity(activity, trend, report) {
+    var host = byId('activity-cards');
+    clearNode(host);
+
+    var defs = [
+      { key: 'issues_new', label: '新增 Issue', caption: '当日新建的 Issue（不含 PR）' },
+      { key: 'issue_comments_new', label: 'Issue 评论', caption: 'Issue 下新增的评论' },
+      { key: 'discussions_new', label: '新增 Discussion', caption: '当日新建的讨论' },
+      { key: 'discussion_top_level_comments_new', label: '顶层评论', caption: 'Discussion 顶层评论' },
+      { key: 'discussion_replies_new', label: '回复', caption: '对评论的嵌套回复' },
+      { key: 'active_threads', label: '活跃线程', caption: '当日有新内容的线程' },
+      { key: 'active_accounts', label: '活跃账号', caption: '当日产生内容的账号' }
+    ];
+
+    defs.forEach(function (d) {
+      var n = count(activity[d.key]);
+      var card = el('div', {
+        class: joinCls('card', 'metric-card', n === null ? 'is-missing' : (n === 0 ? 'is-zero' : ''))
+      }, [
+        el('p', { class: 'metric-label', text: d.label }),
+        el('p', { class: 'metric-value', text: n === null ? '—' : formatInt(n) }),
+        el('p', { class: 'metric-caption', text: n === null ? '字段缺失：' + d.key : d.caption })
+      ]);
+      host.appendChild(card);
+    });
+
+    var c1 = count(activity.issue_comments_new);
+    var c2 = count(activity.discussion_top_level_comments_new);
+    var c3 = count(activity.discussion_replies_new);
+    var derived = (c1 === null || c2 === null || c3 === null) ? null : (c1 + c2 + c3);
+
+    var derivedCard = el('div', {
+      class: joinCls('card', 'metric-card', 'is-derived',
+        derived === null ? 'is-missing' : (derived === 0 ? 'is-zero' : ''))
+    }, [
+      el('p', { class: 'metric-label' }, [
+        document.createTextNode('评论合计'),
+        el('span', { class: 'tag', text: '派生' })
+      ]),
+      el('p', { class: 'metric-value', text: derived === null ? '—' : formatInt(derived) }),
+      el('p', { class: 'metric-caption', text: derived === null ? '缺少组成字段，无法求和' : 'Issue 评论 + 顶层评论 + 回复' })
+    ]);
+
+    var delta = trendDelta(trend, str(report.date));
+    if (delta) {
+      var deltaText = delta.delta === 0
+        ? '较 ' + shortDate(delta.prevDate) + ' 持平'
+        : '较 ' + shortDate(delta.prevDate) + ' ' + signed(delta.delta);
+      derivedCard.appendChild(el('p', {
+        class: 'metric-delta',
+        text: deltaText,
+        title: '按 trend 字段计算：comments_new + replies_new 的相邻两日差值'
+      }));
+    }
+    host.appendChild(derivedCard);
+  }
+
+  function renderTrend(trend, report) {
+    var host = byId('trend-charts');
+    var noteEl = byId('trend-note');
+    var details = byId('trend-details');
+    var tableHost = byId('trend-table');
+    clearNode(host);
+    clearNode(tableHost);
+
+    var reportDate = str(report.date);
+    var hasMissing = false;
+    var points = [];
+    trend.forEach(function (p) {
+      if (!isObject(p)) return;
+      var c = count(p.comments_new);
+      var r = count(p.replies_new);
+      var i = count(p.issues_new);
+      var d = count(p.discussions_new);
+      if (c === null || r === null || i === null || d === null) hasMissing = true;
+      points.push({
+        date: str(p.date),
+        comments: c, replies: r, issues: i, discussions: d,
+        a: c === null ? 0 : c,
+        b: r === null ? 0 : r,
+        ia: i === null ? 0 : i,
+        ib: d === null ? 0 : d,
+        isReportDay: !!reportDate && str(p.date) === reportDate
+      });
+    });
+
+    if (!points.length) {
+      noteEl.textContent = '';
+      noteEl.hidden = true;
+      host.appendChild(emptyState('暂无趋势数据：后端未提供近 7 日序列（可能尚未回填或当日无记录）。'));
+      details.hidden = true;
+      return;
+    }
+
+    var rangeText = points.length > 1
+      ? shortDate(points[0].date) + ' → ' + shortDate(points[points.length - 1].date)
+      : shortDate(points[0].date);
+    var noteParts = ['区间 ' + rangeText + '，共 ' + points.length + ' 个数据点。'];
+    if (points.length !== 7) noteParts.push('模板按后端给出的实际点数绘制。');
+    if (hasMissing) noteParts.push('部分日期缺少字段：缺失值按 0 绘制，数据表中显示为“—”。');
+    noteEl.textContent = noteParts.join(' ');
+    noteEl.hidden = false;
+
+    var sumComments = 0, sumReplies = 0, peak = 0, peakDate = '';
+    points.forEach(function (p) {
+      sumComments += p.a;
+      sumReplies += p.b;
+      if (p.a + p.b > peak) { peak = p.a + p.b; peakDate = p.date; }
+    });
+
+    var stacked = buildStackedChart(points, {
+      title: '评论与回复',
+      desc: '按日堆叠柱状图：下段为 comments_new，上段为 replies_new，柱顶数字为两者之和。',
+      ariaLabel: '评论与回复的按日堆叠柱状图，共 ' + points.length + ' 天',
+      aName: '评论', bName: '回复'
+    });
+
+    host.appendChild(chartPanel({
+      title: '评论与回复',
+      sub: '堆叠柱：comments_new（下）+ replies_new（上），柱顶为合计',
+      legend: [
+        { label: '评论 comments_new', cls: 'series-comments' },
+        { label: '回复 replies_new', cls: 'series-replies' }
+      ],
+      svg: stacked,
+      foot: '区间合计：评论 ' + formatInt(sumComments) + ' · 回复 ' + formatInt(sumReplies) +
+            '；单日峰值 ' + formatInt(peak) + (peakDate ? '（' + shortDate(peakDate) + '）' : '')
+    }));
+
+    var sumIssues = 0, sumDiscussions = 0;
+    points.forEach(function (p) { sumIssues += p.ia; sumDiscussions += p.ib; });
+
+    var groupedPoints = points.map(function (p) {
+      return { date: p.date, a: p.ia, b: p.ib, isReportDay: p.isReportDay };
+    });
+
+    var grouped = buildGroupedChart(groupedPoints, {
+      title: '新增 Issue 与 Discussion',
+      desc: '按日分组柱状图：左侧为 issues_new，右侧为 discussions_new。',
+      ariaLabel: '新增 Issue 与 Discussion 的按日分组柱状图，共 ' + points.length + ' 天',
+      aName: '新增 Issue', bName: '新增 Discussion'
+    });
+
+    host.appendChild(chartPanel({
+      title: '新增 Issue 与 Discussion',
+      sub: '分组柱：issues_new（左）与 discussions_new（右）',
+      legend: [
+        { label: '新增 Issue', cls: 'series-issues' },
+        { label: '新增 Discussion', cls: 'series-discussions' }
+      ],
+      svg: grouped,
+      foot: '区间合计：Issue ' + formatInt(sumIssues) + ' · Discussion ' + formatInt(sumDiscussions)
+    }));
+
+    var table = buildTable({
+      caption: '趋势数据表（' + points.length + ' 行）',
+      columns: [
+        { label: '日期', cell: function (p) { return document.createTextNode(str(p.date) || '—'); } },
+        { label: '新增 Issue', align: 'right', cell: function (p) { return numberNode(p.issues); } },
+        { label: '新增 Discussion', align: 'right', cell: function (p) { return numberNode(p.discussions); } },
+        { label: '评论', align: 'right', cell: function (p) { return numberNode(p.comments); } },
+        { label: '回复', align: 'right', cell: function (p) { return numberNode(p.replies); } },
+        {
+          label: '合计', align: 'right', tag: '派生',
+          cell: function (p) {
+            if (p.comments === null || p.replies === null) return el('span', { class: 'missing-text', text: '—' });
+            return numberNode(p.comments + p.replies);
+          }
+        }
+      ],
+      rows: points
+    });
+    tableHost.appendChild(table);
+    byId('trend-summary').textContent = '查看趋势数据表（' + points.length + ' 行）';
+    details.hidden = false;
+  }
+
+  function renderTasks(tasks, attr, activity) {
+    var host = byId('task-attribution');
+    var tableHost = byId('tasks-table');
+    clearNode(host);
+    clearNode(tableHost);
+
+    var buckets = [
+      { key: 'unique_title_id', label: '唯一任务 ID', cls: 'seg-a' },
+      { key: 'multiple_title_ids', label: '多个任务 ID', cls: 'seg-b' },
+      { key: 'no_title_id', label: '未声明', cls: 'seg-c' },
+      { key: 'malformed_title_id', label: '格式异常', cls: 'seg-d' }
+    ];
+    var segs = buckets.map(function (b) {
+      return { label: b.label, value: count(attr[b.key]) || 0, cls: b.cls };
+    });
+    var total = 0;
+    segs.forEach(function (s) { total += s.value; });
+    var activeThreads = count(activity.active_threads);
+    var totalLabel = '分桶合计 ' + formatInt(total) + ' 个当日活跃线程';
+    if (activeThreads !== null && activeThreads === total) totalLabel += '，与 active_threads 一致';
+
+    host.appendChild(el('h3', { class: 'card-title', text: '标题任务 ID 分桶（当日活跃线程）' }));
+    host.appendChild(el('p', {
+      class: 'card-note',
+      text: '归属依据 attribution_basis：' + (str(attr.attribution_basis) || '未提供') +
+            '。声明关联未与任务目录核验。'
+    }));
+    host.appendChild(segmentedBar(segs, { ariaLabel: '标题任务 ID 分桶', totalLabel: totalLabel }));
+    if (str(attr.note)) {
+      host.appendChild(el('p', { class: 'note-line', text: str(attr.note) }));
+    }
+
+    var rows = tasks.filter(isObject);
+    if (!rows.length) {
+      tableHost.appendChild(emptyState('当日没有带声明任务 ID 的活跃线程。'));
+      return;
+    }
+
+    var maxTotal = 0;
+    rows.forEach(function (t) {
+      var a = count(t.new_top_level_comments) || 0;
+      var b = count(t.new_replies) || 0;
+      if (a + b > maxTotal) maxTotal = a + b;
+    });
+
+    tableHost.appendChild(buildTable({
+      caption: '声明任务活动（' + rows.length + ' 项）',
+      columns: [
+        { label: '声明任务 ID', cls: 'cell-id', cell: function (t) { return idCell(t.declared_task_id); } },
+        { label: '新增线程', align: 'right', cell: function (t) { return numberNode(t.new_threads); } },
+        { label: '顶层评论', align: 'right', cell: function (t) { return numberNode(t.new_top_level_comments); } },
+        { label: '回复', align: 'right', cell: function (t) { return numberNode(t.new_replies); } },
+        { label: '评论账号', align: 'right', cell: function (t) { return numberNode(t.commenting_accounts); } },
+        {
+          label: '评论合计', align: 'right', tag: '派生',
+          cell: function (t) {
+            var a = count(t.new_top_level_comments);
+            var b = count(t.new_replies);
+            if (a === null || b === null) return el('span', { class: 'missing-text', text: '—' });
+            return [miniBar(a + b, maxTotal), numberNode(a + b)];
+          }
+        },
+        {
+          label: '线程链接',
+          cell: function (t) {
+            var urls = arr(t.thread_urls).filter(function (u) { return typeof u === 'string' && u.trim() !== ''; });
+            if (!urls.length) return el('span', { class: 'muted-text', text: '未提供' });
+            var box = el('div', { class: 'thread-links' });
+            urls.slice(0, 6).forEach(function (u, i) {
+              var href = safeUrl(u);
+              box.appendChild(link(u, href ? urlLabel(href, i) : '链接 ' + (i + 1), 'print-url'));
+            });
+            if (urls.length > 6) {
+              box.appendChild(el('span', { class: 'muted-text', text: '另有 ' + (urls.length - 6) + ' 个' }));
+            }
+            return box;
+          }
+        },
+        {
+          label: '归属依据',
+          cell: function (t) {
+            return str(t.attribution_basis) ? chip(str(t.attribution_basis), 'chip-mono') : el('span', { class: 'muted-text', text: '未提供' });
+          }
+        }
+      ],
+      rows: rows
+    }));
+  }
+
+  function renderQueues(queues, tz) {
+    /* 1) 24h 无非作者响应 */
+    var host1 = byId('queue-noresp');
+    clearNode(host1);
+    var noResp = arr(queues.no_non_author_response_24h).filter(isObject);
+    if (!noResp.length) {
+      host1.appendChild(emptyState('没有满足“创建已满 24 小时且无非作者响应”的线程。'));
+    } else {
+      host1.appendChild(buildTable({
+        caption: '24 小时无非作者响应（' + noResp.length + ' 条）',
+        columns: [
+          { label: '类型', cell: function (r) { return sourceBadge(r.source); } },
+          { label: '编号', align: 'right', cell: function (r) { return numberNode(r.number); } },
+          {
+            label: '标题', cls: 'cell-title',
+            cell: function (r) {
+              var text = str(r.title) || '（无标题）';
+              return link(r.url, text);
+            }
+          },
+          {
+            label: '创建时间',
+            cell: function (r) {
+              return el('span', { class: 'num-text', title: str(r.created_at) || '' }, fmtTime(r.created_at, tz, 'short'));
+            }
+          },
+          { label: '已等待', align: 'right', cell: function (r) { return document.createTextNode(fmtHours(r.age_hours)); } },
+          { label: '声明任务 ID', cls: 'cell-id', cell: function (r) { return idCell(r.declared_task_id); } }
+        ],
+        rows: noResp
+      }));
+      host1.appendChild(el('p', {
+        class: 'note-line',
+        text: '队列含义：创建已满 24 小时、仍无非作者响应的线程；已等待为报告时点的小时数。仅作提示。'
+      }));
+    }
+
+    /* 2) open Issue 年龄分布 */
+    var host2 = byId('issue-age');
+    clearNode(host2);
+    var age = isObject(queues.open_issue_age) ? queues.open_issue_age : null;
+    host2.appendChild(el('h3', { class: 'card-title', text: 'open Issue 年龄分布' }));
+    if (!age) {
+      host2.appendChild(emptyState('后端未提供 open_issue_age。'));
+    } else {
+      var segs = [
+        { label: '0–7 天', value: count(age['0_7_days']) || 0, cls: 'age-a' },
+        { label: '8–30 天', value: count(age['8_30_days']) || 0, cls: 'age-b' },
+        { label: '31–90 天', value: count(age['31_90_days']) || 0, cls: 'age-c' },
+        { label: '超过 90 天', value: count(age.over_90_days) || 0, cls: 'age-d' }
+      ];
+      var bucketSum = 0;
+      segs.forEach(function (s) { bucketSum += s.value; });
+      var total = count(age.total);
+      var label = '后端 total：' + (total === null ? '—' : formatInt(total)) + '；分桶合计 ' + formatInt(bucketSum);
+      if (total !== null && total !== bucketSum) label += '（两者不一致，以字段为准）';
+      host2.appendChild(segmentedBar(segs, { ariaLabel: 'open Issue 年龄分布', totalLabel: label }));
+      host2.appendChild(el('p', {
+        class: 'note-line',
+        text: '年龄分布只描述存量 Issue 的时间跨度；open Issue 不等于积压，也不代表需要处理。'
+      }));
+    }
+
+    /* 3) 停滞候选 */
+    var host3 = byId('queue-stale');
+    clearNode(host3);
+    var stale = arr(queues.stale_open_issues).filter(isObject);
+    if (!stale.length) {
+      host3.appendChild(emptyState('没有停滞候选（长期无新内容的开放 Issue）。'));
+    } else {
+      host3.appendChild(buildTable({
+        caption: '停滞候选（' + stale.length + ' 条）',
+        columns: [
+          { label: '编号', align: 'right', cell: function (r) { return numberNode(r.number); } },
+          {
+            label: '标题', cls: 'cell-title',
+            cell: function (r) { return link(r.url, str(r.title) || '（无标题）'); }
+          },
+          {
+            label: '创建时间',
+            cell: function (r) { return el('span', { class: 'num-text', title: str(r.created_at) || '' }, fmtTime(r.created_at, tz, 'date')); }
+          },
+          {
+            label: '最后内容时间',
+            cell: function (r) { return el('span', { class: 'num-text', title: str(r.last_content_at) || '' }, fmtTime(r.last_content_at, tz, 'short')); }
+          },
+          { label: '静默天数', align: 'right', cell: function (r) { return document.createTextNode(fmtDays(r.days_inactive)); } },
+          { label: '声明任务 ID', cls: 'cell-id', cell: function (r) { return idCell(r.declared_task_id); } }
+        ],
+        rows: stale
+      }));
+      host3.appendChild(el('p', {
+        class: 'note-line',
+        text: '停滞候选只表示长期没有新内容，不表示问题失效或应当关闭。'
+      }));
+    }
+  }
+
+  function renderHighActivity(rows) {
+    var host = byId('high-activity-table');
+    clearNode(host);
+    var list = rows.filter(isObject);
+    if (!list.length) {
+      host.appendChild(emptyState('当日没有评论增量较高的线程。'));
+      return;
+    }
+
+    var maxTotal = 0;
+    list.forEach(function (t) {
+      var a = count(t.new_top_level_comments) || 0;
+      var b = count(t.new_replies) || 0;
+      if (a + b > maxTotal) maxTotal = a + b;
+    });
+
+    host.appendChild(buildTable({
+      caption: '评论增量较高的线程（' + list.length + ' 条）',
+      columns: [
+        { label: '类型', cell: function (t) { return sourceBadge(t.source); } },
+        { label: '编号', align: 'right', cell: function (t) { return numberNode(t.number); } },
+        { label: '标题', cls: 'cell-title', cell: function (t) { return link(t.url, str(t.title) || '（无标题）'); } },
+        { label: '声明任务 ID', cls: 'cell-id', cell: function (t) { return idCell(t.declared_task_id); } },
+        {
+          label: '原生分类',
+          cell: function (t) {
+            return str(t.native_category) ? chip(str(t.native_category)) : el('span', { class: 'muted-text', text: '未提供' });
+          }
+        },
+        { label: '顶层评论', align: 'right', cell: function (t) { return numberNode(t.new_top_level_comments); } },
+        { label: '回复', align: 'right', cell: function (t) { return numberNode(t.new_replies); } },
+        { label: '账号数', align: 'right', cell: function (t) { return numberNode(t.commenting_accounts); } },
+        {
+          label: '评论合计', align: 'right', tag: '派生',
+          cell: function (t) {
+            var a = count(t.new_top_level_comments);
+            var b = count(t.new_replies);
+            if (a === null || b === null) return el('span', { class: 'missing-text', text: '—' });
+            return [miniBar(a + b, maxTotal), numberNode(a + b)];
+          }
+        }
+      ],
+      rows: list
+    }));
+  }
+
+  function renderAI(ai) {
+    var host = byId('ai-summary');
+    var itemsHost = byId('ai-items');
+    clearNode(host);
+    clearNode(itemsHost);
+
+    var info = aiStatusInfo(ai.status);
+    host.appendChild(el('h3', { class: 'card-title', text: 'AI 审阅状态与覆盖' }));
+
+    var head = el('div', { class: 'chip-row' }, [
+      badge('AI：' + info.label, info.tone),
+      chip('模型：' + (str(ai.model) || '未提供'), 'chip-mono'),
+      chip('prompt：' + (str(ai.prompt_version) || '未提供'), 'chip-mono')
+    ]);
+    host.appendChild(head);
+
+    var eligible = count(ai.eligible);
+    var reviewed = count(ai.reviewed);
+    var pending = count(ai.pending);
+    var failed = count(ai.failed);
+    var withheld = count(ai.withheld_sensitive);
+    var sum = (reviewed === null || pending === null || failed === null)
+      ? null
+      : (reviewed + pending + failed);
+
+    if (sum === null && eligible === null) {
+      host.appendChild(emptyState('后端未提供 AI 计数（eligible / reviewed / pending / failed）。'));
+    } else {
+      host.appendChild(statGrid([
+        { label: 'eligible', value: fmtCount(ai.eligible), hint: '可送审线程' },
+        { label: 'reviewed', value: fmtCount(ai.reviewed), hint: '已审阅' },
+        { label: 'pending', value: fmtCount(ai.pending), hint: '待处理', tone: (pending || 0) > 0 ? 'warn' : '' },
+        { label: 'failed', value: fmtCount(ai.failed), hint: '失败', tone: (failed || 0) > 0 ? 'danger' : '' },
+        { label: 'withheld_sensitive', value: fmtCount(ai.withheld_sensitive), hint: '疑似敏感，未送审（单列）', tone: 'muted' },
+        {
+          label: 'AI 覆盖率',
+          value: (eligible !== null && eligible > 0 && reviewed !== null) ? fmtPct(reviewed / eligible) : '—',
+          hint: 'reviewed / eligible'
+        }
+      ]));
+
+      var segs = [
+        { label: '已审阅 reviewed', value: reviewed || 0, cls: 'ai-a' },
+        { label: '待处理 pending', value: pending || 0, cls: 'ai-b' },
+        { label: '失败 failed', value: failed || 0, cls: 'ai-c' }
+      ];
+      host.appendChild(segmentedBar(segs, { ariaLabel: 'AI 审阅进度' }));
+
+      var checkLine = el('p', { class: 'note-line' });
+      if (sum !== null && eligible !== null) {
+        if (sum === eligible) {
+          checkLine.textContent = '口径自检：eligible = reviewed + pending + failed（' + formatInt(sum) + '），一致。';
+        } else {
+          checkLine.className = 'note-line is-warn';
+          checkLine.textContent = '口径自检：eligible（' + formatInt(eligible) + '）与 reviewed + pending + failed（' + formatInt(sum) + '）不一致，请以后端字段为准。';
+        }
+      } else {
+        checkLine.textContent = '口径自检：字段不完整，无法核对 eligible = reviewed + pending + failed。';
+      }
+      host.appendChild(checkLine);
+    }
+
+    host.appendChild(el('p', {
+      class: 'note-line',
+      text: 'AI 仅辅助：输出只有辅助主题、短摘要、风险候选与来源节点 ID；不确认成果、缺陷、主任务或任务状态。'
+    }));
+
+    if (info.tone === 'muted' && str(ai.status).toLowerCase() !== 'partial') {
+      host.appendChild(el('p', {
+        class: 'note-line',
+        text: 'AI 辅助阅读当前未启用（未配置密钥或被显式关闭），本页不包含任何 AI 生成内容。'
+      }));
+    }
+
+    var items = arr(ai.items).filter(isObject);
+    if (!items.length) {
+      itemsHost.appendChild(emptyState('没有 AI 辅助阅读条目。'));
+      return;
+    }
+
+    items.forEach(function (item) {
+      var card = el('article', { class: 'card ai-item' });
+      var head2 = el('div', { class: 'ai-item-head' }, [
+        sourceBadge(item.source),
+        el('span', { class: 'num-text', text: '#' + fmtCount(item.number) }),
+        link(item.url, '打开线程')
+      ]);
+      card.appendChild(head2);
+      card.appendChild(el('p', {
+        class: 'ai-topic',
+        text: str(item.auxiliary_topic) || '（未提供辅助主题）'
+      }));
+      card.appendChild(el('p', {
+        class: 'ai-summary',
+        text: str(item.summary_zh) || '（未提供摘要）'
+      }));
+
+      var flags = arr(item.risk_flags).filter(function (f) { return str(f) !== ''; });
+      var flagRow = el('div', { class: 'chip-row' }, [el('span', { class: 'muted-text', text: '风险候选：' })]);
+      if (!flags.length) {
+        flagRow.appendChild(chip('未标记', 'chip-muted'));
+      } else {
+        flags.forEach(function (f) { flagRow.appendChild(chip(str(f), 'chip-risk')); });
+      }
+      card.appendChild(flagRow);
+
+      var nodes = arr(item.source_node_ids).filter(function (n) { return str(n) !== ''; });
+      var nodeRow = el('div', { class: 'chip-row' }, [el('span', { class: 'muted-text', text: '来源节点：' })]);
+      if (!nodes.length) {
+        nodeRow.appendChild(chip('未提供', 'chip-muted'));
+      } else {
+        nodes.forEach(function (n) { nodeRow.appendChild(chip(str(n), 'chip-mono')); });
+      }
+      card.appendChild(nodeRow);
+
+      itemsHost.appendChild(card);
+    });
+  }
+
+  function digestColumn(title, entries) {
+    var col = el('div', { class: 'digest-col' }, [el('h4', { text: title })]);
+    var list = entries.filter(isObject);
+    if (!list.length) {
+      col.appendChild(el('p', { class: 'muted-text', text: '无' }));
+      return col;
+    }
+    list.forEach(function (entry) {
+      var box = el('div', { class: 'digest-entry' });
+      box.appendChild(el('p', { text: str(entry.text) || '（未提供文本）' }));
+      if (str(entry.quote)) {
+        box.appendChild(el('blockquote', { text: str(entry.quote) }));
+      }
+      var nodes = arr(entry.source_node_ids).filter(function (n) { return str(n) !== ''; });
+      if (nodes.length) {
+        var row = el('div', { class: 'chip-row' }, [el('span', { class: 'muted-text', text: '来源节点：' })]);
+        nodes.forEach(function (n) { row.appendChild(chip(str(n), 'chip-mono')); });
+        box.appendChild(row);
+      }
+      col.appendChild(box);
+    });
+    return col;
+  }
+
+  function renderDigest(digest) {
+    var host = byId('digest-items');
+    clearNode(host);
+    var items = arr(digest.items).filter(isObject);
+    if (!items.length) {
+      host.appendChild(emptyState('没有长线程摘要。'));
+      return;
+    }
+    items.forEach(function (item) {
+      var card = el('article', { class: 'card digest-card' });
+      card.appendChild(el('h3', { class: 'card-title' }, link(item.url, str(item.title) || '（无标题）')));
+      card.appendChild(el('div', { class: 'digest-cols' }, [
+        digestColumn('可能阻塞', arr(item.possible_blockers)),
+        digestColumn('未决问题', arr(item.open_questions))
+      ]));
+      host.appendChild(card);
+    });
+  }
+
+  function renderReferences(refs) {
+    var host = byId('references-list');
+    clearNode(host);
+    var list = refs.filter(isObject);
+    if (!list.length) {
+      host.appendChild(emptyState('没有引用记录。'));
+      return;
+    }
+    var ul = el('ul', { class: 'ref-list' });
+    list.forEach(function (r) {
+      var key = str(r.kind).toLowerCase();
+      var kindLabel = SOURCE_LABEL[key] || str(r.kind) || '未知类型';
+      var href = safeUrl(r.url);
+      var li = el('li', null, [
+        chip(kindLabel),
+        link(r.url, href ? urlLabel(href, 0) : (str(r.url) || '链接不可用'), 'print-url'),
+        str(r.source_node_id) ? chip('节点 ' + str(r.source_node_id), 'chip-mono') : null
+      ]);
+      ul.appendChild(li);
+    });
+    host.appendChild(ul);
+  }
+
+  function coverageRow(label, rawValue) {
+    var v = num(rawValue);
+    if (v === null) {
+      return el('div', { class: 'coverage-row' }, [
+        el('span', { text: label }),
+        el('span', { class: 'coverage-track' }),
+        el('span', { class: 'coverage-val missing-text', text: '—' })
+      ]);
+    }
+    /* 契约使用 0–1 的比例；若给出大于 1 的值则按百分数处理 */
+    var ratio = v > 1 ? Math.min(v, 100) / 100 : Math.max(0, v);
+    var track = el('span', { class: 'coverage-track' });
+    var fill = el('span', { class: 'coverage-fill' });
+    fill.style.width = (ratio * 100).toFixed(2) + '%';
+    track.appendChild(fill);
+    return el('div', { class: 'coverage-row' }, [
+      el('span', { text: label }),
+      track,
+      el('span', { class: 'coverage-val', text: fmtPct(ratio) })
+    ]);
+  }
+
+  function renderQuality(quality, data, report, tz) {
+    var host = byId('quality-coverage');
+    var notesHost = byId('quality-notes');
+    var metaHost = byId('quality-meta');
+    clearNode(host);
+    clearNode(notesHost);
+    clearNode(metaHost);
+
+    host.appendChild(el('h3', { class: 'card-title', text: '采集覆盖率与完整性' }));
+    var cov = isObject(quality.source_coverage) ? quality.source_coverage : null;
+    if (!cov) {
+      host.appendChild(emptyState('后端未提供 source_coverage。'));
+    } else {
+      var rows = [['issues', 'Issue'], ['discussions', 'Discussion']];
+      Object.keys(cov).forEach(function (k) {
+        if (k !== 'issues' && k !== 'discussions') rows.push([k, k]);
+      });
+      rows.forEach(function (pair) {
+        host.appendChild(coverageRow(pair[1], cov[pair[0]]));
+      });
+    }
+
+    var flags = el('div', { class: 'chip-row' });
+    if (quality.pagination_complete === true) flags.appendChild(badge('分页完整', 'ok'));
+    else if (quality.pagination_complete === false) flags.appendChild(badge('分页不完整', 'danger'));
+    else flags.appendChild(badge('分页状态未提供', 'muted'));
+    host.appendChild(flags);
+    host.appendChild(el('p', {
+      class: 'note-line',
+      text: 'source_coverage 描述采集覆盖的来源比例，与 AI 覆盖率（reviewed / eligible）是两个独立指标。'
+    }));
+
+    notesHost.appendChild(el('h3', { class: 'card-title', text: '后端备注' }));
+    var notes = arr(quality.notes).filter(function (n) { return str(n) !== ''; });
+    if (!notes.length) {
+      notesHost.appendChild(emptyState('后端未提供备注。'));
+    } else {
+      var ul = el('ul', { class: 'note-list' });
+      notes.forEach(function (n) { ul.appendChild(el('li', { text: str(n) })); });
+      notesHost.appendChild(ul);
+    }
+
+    metaHost.appendChild(el('h3', { class: 'card-title', text: '报告元信息' }));
+    metaHost.appendChild(statGrid([
+      { label: 'schema_version', value: str(data.schema_version) || '—' },
+      { label: 'report.status', value: str(report.status) || '—' },
+      { label: 'report_version', value: 'v' + (str(report.report_version) || '—') },
+      { label: 'timezone', value: str(report.timezone) || '—' },
+      { label: '仓库', value: str(report.repo) || '—' },
+      { label: '生成时间', value: fmtTime(report.generated_at, tz) }
+    ]));
+  }
+
+  function renderFooter(report, data, tz) {
+    var parts = [];
+    if (str(report.repo)) parts.push(str(report.repo));
+    if (str(report.date)) parts.push('报告日期 ' + str(report.date));
+    if (str(report.report_version)) parts.push('版本 v' + str(report.report_version));
+    if (str(report.generated_at)) parts.push('生成于 ' + fmtTime(report.generated_at, tz) + '（' + tz + '）');
+    if (str(data.schema_version)) parts.push('schema ' + str(data.schema_version));
+    byId('footer-line').textContent = parts.length ? parts.join(' · ') : '社区活动日报';
+  }
+
+  function renderAll(data) {
+    var report = isObject(data.report) ? data.report : {};
+    var activity = isObject(data.activity) ? data.activity : {};
+    var quality = isObject(data.quality) ? data.quality : {};
+    var ai = isObject(data.ai) ? data.ai : {};
+    var queues = isObject(data.queues) ? data.queues : {};
+    var attr = isObject(data.task_attribution) ? data.task_attribution : {};
+    var digest = isObject(data.long_thread_digest) ? data.long_thread_digest : {};
+    var trend = arr(data.trend);
+    var tz = str(report.timezone) || 'UTC';
+    var status = statusInfo(report.status);
+
+    if (status.watermark) document.body.setAttribute('data-watermark', status.watermark);
+    document.body.className = 'tone-' + status.tone;
+
+    renderHeader(report, quality, ai, tz, status);
+    renderActivity(activity, trend, report);
+    renderTrend(trend, report);
+    renderTasks(arr(data.tasks), attr, activity);
+    renderQueues(queues, tz);
+    renderHighActivity(arr(data.high_activity_threads));
+    renderAI(ai);
+    renderDigest(digest);
+    renderReferences(arr(data.references));
+    renderQuality(quality, data, report, tz);
+    renderFooter(report, data, tz);
+  }
+
+  /* =======================================================
+   * 未注入数据 / 解析失败时的提示
+   * ======================================================= */
+  function showNotice(kind, detail) {
+    var root = document.documentElement;
+    root.classList.add('is-unfilled');
+    var wrap = byId('notice-wrap');
+    if (wrap) wrap.hidden = false;
+    var titleEl = byId('notice-title');
+    var bodyEl = byId('notice-body');
+    var detailEl = byId('notice-detail');
+
+    if (kind === 'template') return; /* 保留静态提示 */
+
+    var titles = {
+      'parse-error': '无法解析报告数据',
+      'not-object': '报告数据格式不正确',
+      'render-error': '渲染报告时出错'
+    };
+    var bodies = {
+      'parse-error': 'script#report-data 中的内容不是合法 JSON。请确认后端使用 web/report.template.html 生成，并正确替换数据占位符。',
+      'not-object': 'script#report-data 中的 JSON 顶层不是对象，无法渲染日报。',
+      'render-error': '数据字段结构与模板预期不一致，渲染过程中出现异常。请把下面的错误信息反馈给维护者。'
+    };
+    if (titleEl && titles[kind]) titleEl.textContent = titles[kind];
+    if (bodyEl && bodies[kind]) {
+      bodyEl.textContent = '';
+      bodyEl.appendChild(el('p', { text: bodies[kind] }));
+    }
+    if (detailEl && detail) {
+      detailEl.textContent = detail;
+      detailEl.hidden = false;
+    }
+  }
+
+  function boot() {
+    var node = byId('report-data');
+    var text = node && node.textContent ? node.textContent.trim() : '';
+
+    if (!text || text.indexOf(PLACEHOLDER) !== -1) {
+      showNotice('template', null);
+      return;
+    }
+
+    var data;
+    try {
+      data = JSON.parse(text);
+    } catch (e) {
+      showNotice('parse-error', e && e.message ? e.message : String(e));
+      return;
+    }
+
+    if (!isObject(data)) {
+      showNotice('not-object', null);
+      return;
+    }
+
+    try {
+      renderAll(data);
+    } catch (e) {
+      showNotice('render-error', e && e.message ? e.message : String(e));
+      return;
+    }
+
+    document.documentElement.classList.remove('is-unfilled');
+    var wrap = byId('notice-wrap');
+    if (wrap) wrap.hidden = true;
+  }
+
+  /* 打印时展开所有折叠块，结束后恢复 */
+  var openedForPrint = [];
+  window.addEventListener('beforeprint', function () {
+    openedForPrint = [];
+    var list = document.querySelectorAll('details');
+    for (var i = 0; i < list.length; i++) {
+      if (!list[i].open) {
+        list[i].open = true;
+        openedForPrint.push(list[i]);
+      }
+    }
+  });
+  window.addEventListener('afterprint', function () {
+    openedForPrint.forEach(function (d) { d.open = false; });
+    openedForPrint = [];
+  });
+
+  boot();
+})();
+</script>
+</body>
+</html>

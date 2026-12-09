@@ -1,0 +1,38 @@
+# 联调验收清单
+
+## 契约与样例
+
+- [ ] `report.sample.json` 可解析，且 `report.status=demo`。
+- [ ] AI：`eligible = reviewed + pending + failed`，`withheld_sensitive` 独立。
+- [ ] 任务关联：唯一 / 多 / 无 / 畸形标题 ID 桶之和等于活跃线程数。
+- [ ] open Issue 年龄各桶之和等于当前开放库存。
+- [ ] 所有示例链接使用 `example.invalid`，不会被误认为真实主站结果。
+
+## 后端离线测试
+
+- [ ] Issue 列表中的 PR 及其评论被排除。
+- [ ] UTC 与日界测试覆盖 `[start, end)`，边界外一条不纳入。
+- [ ] Discussion 外层、comments 和 replies 均有独立分页测试。
+- [ ] 同一 node ID 重复出现不重复计数。
+- [ ] 编辑旧内容不增加新活动；当前标题回填带 attribution 标记。
+- [ ] 24h 队列使用“截至目前仍无非作者响应”，不混入历史 cohort。
+- [ ] 停滞候选使用最后内容创建时间，不用 `updatedAt`。
+- [ ] AI pending / failed / withheld 不伪装成 reviewed。
+- [ ] `</script>`、Unicode 行分隔符和 HTML 特殊字符不能突破 JSON 数据块。
+- [ ] 同一数据重复生成，除明确的版本 / 时间字段外结果一致。
+
+## 前端检查
+
+- [ ] 无网络时直接打开 HTML，所有样式、图表和交互仍可用。
+- [ ] demo 水印和“活动 ≠ 研究进展 / AI 仅辅助”清晰可见。
+- [ ] 7 日趋势、任务表、两个队列、活跃讨论、AI、长线程和数据质量均显示。
+- [ ] 空数组、0、AI disabled、长标题、长任务 ID 和超宽表格不破坏布局。
+- [ ] 动态内容不使用不安全的 `innerHTML`，外链带 `noopener noreferrer`。
+- [ ] 窄屏、键盘和打印样式可用；动画遵循 reduced-motion。
+
+## 交付边界
+
+- [ ] 主站 checkout 无修改、无提交、无 PR。
+- [ ] 测试和 demo 不访问生产 GitHub / DeepSeek。
+- [ ] README 如实说明未进行全站生产回填及尚未验证的外部边界。
+- [ ] 最终差异由 lead 审查，后台任务全部收集后再交付。

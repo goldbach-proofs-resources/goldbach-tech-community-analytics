@@ -240,7 +240,7 @@
   "ai": {
     "status": "cached",
     "model": "deepseek-chat",
-    "prompt_version": "v1",
+    "prompt_version": "v2",
     "eligible": 5,
     "reviewed": 2,
     "pending": 2,

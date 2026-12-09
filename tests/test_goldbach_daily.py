@@ -607,6 +607,28 @@ class TestAI(BackendTestCase):
         self.assertEqual(args.ai_token_budget, 2_000_000)
         self.assertEqual(args.ai_call_budget, 5_000)
 
+    def test_prompt_v2_requires_markdown_latex_and_json_escaping(self):
+        self.assertEqual(g.DEFAULT_PROMPT_VERSION, "v2")
+        self.assertEqual(g.AIProcessor(self.db, self.repo, DAY).prompt_version, "v2")
+        for prompt in (g.AI_REVIEW_PROMPT, g.AI_MERGE_PROMPT):
+            for marker in (
+                "Markdown",
+                "LaTeX",
+                "$...$",
+                "$$...$$",
+                "（行内）",
+                "（独立）",
+                "裸TeX",
+                "JSON字符串中的反斜杠",
+                "必须正确转义",
+                "不要HTML",
+                "不要为格式而格式",
+                "source_node_ids",
+                "不超过300字",
+                "不判断数学成果",
+            ):
+                self.assertIn(marker, prompt)
+
     def test_current_390935_character_case_stays_in_one_model_call(self):
         item = candidate("D_CURRENT", 7367, "x" * 390_935)
         self.assertEqual(len(g.ai_candidate_chunks(item)), 1)
@@ -942,6 +964,7 @@ class TestRenderingAndIdempotence(BackendTestCase):
         self.assertIn("$$\n" + r"\sum_{i=1}^{n} i = \frac{n(n+1)}{2}" + "\n$$", rich)
         self.assertIn(r"\(a+b=c\)", summaries[900001])
         ai = first["ai"]
+        self.assertEqual(ai["prompt_version"], "v2")
         self.assertEqual(
             (ai["eligible"], ai["reviewed"], ai["pending"], ai["failed"], ai["withheld_sensitive"]),
             (5, 2, 2, 1, 1),

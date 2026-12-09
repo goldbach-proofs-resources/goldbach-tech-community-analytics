@@ -34,7 +34,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 SCHEMA_VERSION = "1.0"
 DEFAULT_REPO = "CGandGameEngineLearner/goldbach-proofs"
 DEFAULT_MODEL = "deepseek-chat"
-DEFAULT_PROMPT_VERSION = "v1"
+DEFAULT_PROMPT_VERSION = "v2"
 GITHUB_API = "https://api.github.com"
 DEEPSEEK_API = "https://api.deepseek.com/chat/completions"
 PLACEHOLDER = "__REPORT_DATA_JSON__"
@@ -1422,12 +1422,25 @@ class ReportBuilder:
 
 AI_INPUT_LIMIT = 600_000
 AI_CHUNK_DIGITS = 12
+AI_MARKDOWN_RULES = (
+    "summary_zh必须使用简洁Markdown；数学内容必须使用LaTeX，并以$...$（行内）"
+    "或$$...$$（独立）正确包裹，不输出未包裹的裸TeX；JSON字符串中的反斜杠"
+    "必须正确转义；不要HTML。列表、粗体、行内代码仅按内容需要使用，不要为格式而格式。"
+)
+AI_REVIEW_PROMPT = (
+    "你是社区内容的辅助阅读器，不判断数学成果、缺陷、主任务或任务状态。"
+    "只输出一个JSON对象，键严格为 auxiliary_topic, summary_zh, risk_flags, "
+    "source_node_ids。summary_zh是不超过300字的短摘要；risk_flags是风险候选"
+    "字符串数组；source_node_ids只能复制输入给出的节点ID。不要输出其他键。"
+    + AI_MARKDOWN_RULES
+)
 AI_MERGE_PROMPT = (
     "你只在分块摘要之间做合并，不读取或推测原始正文，不判断数学成果、缺陷、"
     "主任务或任务状态。只输出一个JSON对象，键严格为 auxiliary_topic, summary_zh, "
     "risk_flags, source_node_ids。summary_zh是不超过300字的短摘要；risk_flags是"
     "风险候选字符串数组；source_node_ids必须完整包含输入允许的全部节点ID，"
     "不得添加其他ID或输出其他键。合并只能依据输入的各块摘要。"
+    + AI_MARKDOWN_RULES
 )
 
 
@@ -1570,12 +1583,7 @@ class DeepSeekClient:
         max_tokens: int = 600,
         prompt: str | None = None,
     ) -> dict[str, Any]:
-        system = prompt or (
-            "你是社区内容的辅助阅读器，不判断数学成果、缺陷、主任务或任务状态。"
-            "只输出一个JSON对象，键严格为 auxiliary_topic, summary_zh, risk_flags, "
-            "source_node_ids。summary_zh是不超过300字的短摘要；risk_flags是风险候选"
-            "字符串数组；source_node_ids只能复制输入给出的节点ID。不要输出其他键。"
-        )
+        system = prompt or AI_REVIEW_PROMPT
         user = f"允许引用的source node IDs: {json.dumps(list(source_node_ids))}\n\n{text}"
         payload = {
             "model": self.model,

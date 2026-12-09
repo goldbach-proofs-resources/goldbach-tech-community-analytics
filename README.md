@@ -153,10 +153,10 @@ tests/                        离线后端测试
 docs/                         口径和验收文档
 ```
 
-## 尚未完成的生产步骤
+## 后续生产验证
 
-1. 在获授权的小范围内做真实 GitHub 只读 smoke test；
-2. 测量全量 GraphQL 成本、评论体量和 AI token 分布；
-3. 在 `goldbach-proofs-resources` 下确定目标仓库及原始正文存储策略；
-4. 配置最小权限 token、Actions Secrets 和每日调度；
-5. 连续 shadow run 后，再考虑接任务目录、真实验证结果和命题缺陷影响面。
+首次手动 smoke 已通过，包含离线测试、生产路径 demo 和主站只读 GraphQL 检查。接下来：
+
+1. 运行一次完整 daily，测量全量 GraphQL 成本、评论体量和 AI token 分布；
+2. 若内置 token 触发限流，配置主站最小只读权限的专用 token；
+3. 观察定时运行和报告提交，再考虑接入任务目录、真实验证结果和命题缺陷影响面。

@@ -2328,9 +2328,17 @@ def create_offline_fixture_report(db: Database) -> dict[str, Any]:
                     "auxiliary_topic": "命题条件与资料"
                     if candidate["source"] == "issue"
                     else "归约路线与有限区间估计",
-                    "summary_zh": "作者补充了区间条件和相关链接，内容可按原始节点核对。"
-                    if candidate["source"] == "issue"
-                    else "讨论比较归约路线，并提到有限区间估计及端点情形。",
+                    "summary_zh": (
+                        "作者补充区间条件和相关链接，可核对行内 \\(a+b=c\\) 公式。"
+                        if candidate["source"] == "issue"
+                        else "**归约要点**：\n"
+                        "- 比较两条路线\n"
+                        "- 核对 `endpoint` 条件\n\n"
+                        "行内分数 $\\frac{a}{b}$。\n\n"
+                        "$$\n"
+                        "\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}\n"
+                        "$$"
+                    ),
                     "risk_flags": [],
                     "source_node_ids": sorted(allowed)[:2],
                 },

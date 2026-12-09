@@ -935,6 +935,18 @@ class TestRenderingAndIdempotence(BackendTestCase):
         self.assertEqual(first, second)
         self.assertEqual(persist.call_count, 2)
         self.assertEqual(first["report"]["report_version"], 1)
+        summaries = {item["number"]: item["summary_zh"] for item in first["ai"]["items"]}
+        rich = summaries[900101]
+        for marker in ("**归约要点**", "- 比较两条路线", "`endpoint`", r"$\frac{a}{b}$"):
+            self.assertIn(marker, rich)
+        self.assertIn("$$\n" + r"\sum_{i=1}^{n} i = \frac{n(n+1)}{2}" + "\n$$", rich)
+        self.assertIn(r"\(a+b=c\)", summaries[900001])
+        ai = first["ai"]
+        self.assertEqual(
+            (ai["eligible"], ai["reviewed"], ai["pending"], ai["failed"], ai["withheld_sensitive"]),
+            (5, 2, 2, 1, 1),
+        )
+        self.assertEqual(first["activity"]["active_threads"], 6)
         self.assertEqual(
             self.db.conn.execute("SELECT COUNT(*) FROM report_revisions").fetchone()[0], 1
         )

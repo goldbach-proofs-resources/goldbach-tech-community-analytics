@@ -10,7 +10,7 @@
 | `web/preview.html` | 前端 | 用 `examples/report.sample.json` 注入生成的视觉自检文件，**不是**生产产物 |
 
 主题遵循 ProofMesh（https://proofmesh.goldbach.tech/）的真实色板与系统字体栈，
-色值来源与映射见第 4 节；区块折叠契约见第 5 节。
+色值来源与映射见第 4 节；区块折叠契约见第 5 节；Markdown 与数学渲染见第 6 节。
 
 ---
 
@@ -257,7 +257,51 @@ hash / 页内导航自动展开（`#sec-tasks`、`#sec-queues`、`#details-tasks
 
 ---
 
-## 6. 响应式与打印
+## 6. Markdown 与数学渲染
+
+以下三处共用同一个渲染器：`ai.items[].summary_zh`（AI 辅助阅读条目）、05 表的「AI概括」列、
+`long_thread_digest.items[].possible_blockers[].text` / `open_questions[].text` 及其 `quote`。
+
+### Markdown 子集
+
+段落、ATX 标题（`#`–`######`）、粗体 `**`/`__`、斜体 `*`/`_`、删除线 `~~`、行内代码 `` ` ``、
+fenced code（``` 或 ~~~）、无序列表（`-` `*` `+`）、有序列表（`1.` `1)`）、引用 `>`、
+链接 `[文本](URL)`、水平线、简单表格（表头 + `| --- |` 分隔行）。
+
+- **原始 HTML 一律当纯文本**（`<script>`、`<b>` 等原样显示），渲染器不解析任何 HTML。
+- 链接经 `safeUrl()`：只允许绝对 `http(s)`，其余降级为带删除线的文本；真实链接统一
+  `target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"`。
+- 不支持：图片、HTML 块、列表嵌套（缩进子项并入上一项文本）、表格对齐语法、脚注。
+
+### 数学
+
+支持 `$...$`、`$$...$$`、`\(..\)`、`\[..\]`（行内与显示）。扫描顺序：
+行内代码 → `\[..\]` → `\(..\)` → 反斜杠转义 → `$$..$$` → `$..$` → 链接。
+因此代码里的 `$` 不会变成数学，`\$` 保持字面量，未闭合的 `$` 保持原样。
+
+渲染使用 vendor 区 KaTeX：`output: 'mathml'`、`trust: false`、`throwOnError: false`、`strict: false`。
+
+- `trust: false` 关闭 `\href`、`\includegraphics` 等可注入外部资源的宏。
+- MathML 输出不需要字体或 CSS（不走 html 输出路线）。
+- 渲染失败（出现 `.katex-error`）或 `window.katex` 不存在时，回退为 `<code class="math-fallback">`，
+  保留完整 TeX 源码与定界符，不丢内容。
+- 容器带 `role="math"` 与 `aria-label="数学公式：<TeX>"`；`.math` 设 `max-width: 100%` + `overflow-x: auto`，
+  长公式在 320px 下横向滚动而不撑破页面。
+
+### Vendor 区
+
+`<!-- ===== VENDOR ZONE ===== -->` 与 `<!-- ===== END VENDOR ZONE ===== -->` 之间是**原样内嵌**的
+`<script id="vendor-katex">`：KaTeX **0.19.1**（MIT），`dist/katex.min.js` 共 **273,081 字节**，
+sha256 与 npm integrity 记录在 `web/VENDOR-LICENSES.md` 与模板内的 vendor 注释中。
+
+- 该区不修改、不参与应用区安全检查；应用区代码仍然禁止 `innerHTML` 等危险 API。
+- 内嵌前已核验：不含 `</script`、`<!--`、`sourceMappingURL`、`innerHTML`、`eval`、
+  `XMLHttpRequest`、`WebSocket`、`importScripts`；仅含两个 XML 命名空间 URL 字符串。
+- 运行时零网络请求（`performance.getEntriesByType('resource')` 为空）、无 `img`/`link`/`iframe`/`script[src]`。
+
+---
+
+## 7. 响应式与打印
 
 | 宽度 | 行为 |
 | --- | --- |
@@ -275,7 +319,7 @@ hash / 页内导航自动展开（`#sec-tasks`、`#sec-queues`、`#details-tasks
 
 ---
 
-## 7. 重新生成 `web/preview.html`
+## 8. 重新生成 `web/preview.html`
 
 只用 Python 3.11+ 标准库，脚本放在仓库外（例如 `%TEMP%\inject_preview.py`），避免越界创建文件：
 
@@ -319,7 +363,7 @@ python "$env:TEMP\inject_preview.py"
 
 ---
 
-## 8. 可访问性设计
+## 9. 可访问性设计
 
 - `<html lang="zh-CN">`、跳到正文链接（`.skip-link`，聚焦时可见）、`header` / `nav` / `main` / `footer` 地标、每个区块 `aria-labelledby` 指向自己的 `h2`。
 - 标题层级连续（`h1` → `h2` → `h3`/`h4`），章节序号 `01–09` 对读屏隐藏（`aria-hidden`）。
@@ -334,9 +378,11 @@ python "$env:TEMP\inject_preview.py"
 
 ---
 
-## 9. 安全设计
+## 10. 安全设计
 
 - **零外部资源**：无 `<link>`、`<img>`、`<iframe>`、`@import`、`url()`、CDN、字体文件；双击即可离线阅读。
+- **vendor 区例外**：内嵌的 KaTeX 属于第三方代码（见第 6 节），不纳入应用区的 `innerHTML` 禁令；
+  应用区脚本自身仍然不使用 `innerHTML` / `outerHTML` / `insertAdjacentHTML` / `document.write` / `eval`。
 - **GitHub 内容一律不可信**：
   - 渲染脚本中 **没有** `innerHTML` / `outerHTML` / `insertAdjacentHTML` / `document.write` / `eval` / `new Function`。
   - 所有动态文本走 `textContent` 或 `document.createTextNode`；SVG 用 `createElementNS` + `setAttribute`。
@@ -347,7 +393,7 @@ python "$env:TEMP\inject_preview.py"
 
 ---
 
-## 10. 自检方法（前端自查用，不属于后端测试）
+## 11. 自检方法（前端自查用，不属于后端测试）
 
 1. **静态检查**：占位符出现次数为 1；无 `innerHTML` 等危险 API；HTML 标签配平；`node --check` 校验内联脚本语法；
    11 个 `<details>`、9 个带 `open`；统计口径无 `open`；JS 中只有 3 处 `.open` 赋值且都在 hash/打印处理里；
@@ -383,7 +429,16 @@ python "$env:TEMP\inject_preview.py"
 6. **布局检查**：在多个宽度（1440 / 1100 / 820 / 390，iframe 内 320）注入探针，断言
    `documentElement.scrollWidth <= clientWidth`（无整页横向溢出）、无元素越界、无内容被裁切、
    窄屏表格切换为堆叠卡片、打印模拟下导航隐藏、SVG 文本标签无重叠。
-7. **边界数据**：全空数组、AI disabled、无趋势、长标题 / 长任务 ID / 长摘要、`0` 与 `null`、
+7. **Markdown 与数学检查**（构造数据，headless Edge）：
+   - 粗体/斜体/删除线、行内代码、fenced code、无序/有序列表、引用、链接、标题、表格；
+   - `$...$`、`$$...$$`、`\(..\)`、`\[..\]` 四种定界符都产出 MathML，行内与显示容器区分；
+   - 行内代码与 fenced code 中的 `$` 不渲染为数学；`\$` 与未闭合 `$` 保持字面量；
+   - `javascript:` 链接降级为文本、KaTeX `\href` 被 `trust:false` 拦截、原始 HTML 显示为纯文本；
+   - 空 `summary_zh` 显示占位；三处 AI 表面共用同一渲染器；
+   - 剥离 vendor 脚本后数学回退为 `<code class="math-fallback">` 且保留 TeX 源码，Markdown 仍可用；
+   - 超长显示公式在 320px 下无横向溢出、无裁切；
+   - `performance.getEntriesByType('resource')` 为空，且无 `img`/`link`/`iframe`/`script[src]`。
+8. **边界数据**：全空数组、AI disabled、无趋势、长标题 / 长任务 ID / 长摘要、`0` 与 `null`、
    未知状态、缺失整个区块、恶意 URL（`javascript:` / `data:` / `ftp:`）——全部应正常渲染且无异常。
 
 已知的自检限制：headless 浏览器窗口宽度有下限（约 490px），真正的 320px 需要用 iframe 承载页面后测量；
@@ -391,7 +446,7 @@ python "$env:TEMP\inject_preview.py"
 
 ---
 
-## 11. 维护提示
+## 12. 维护提示
 
 - 新增区块时：同步更新 `TEMPLATE.md` 的字段映射表与折叠契约表，并在 `web/preview.html` 上重新跑一遍自检。
 - 不要在模板里引入外部资源或图表库；趋势图保持原生 SVG。

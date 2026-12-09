@@ -24,6 +24,8 @@ python goldbach_daily.py demo
 
 ![日报桌面预览](examples/frontend-preview.png)
 
+[查看 AI 摘要的 Markdown 与数学渲染近景](examples/math-preview.png)（验收时隐藏其他区块）。
+
 [`web/report.template.html`](web/report.template.html) 是未注入数据的模板；[`web/preview.html`](web/preview.html) 是前端自验预览；`examples/daily-report.html` 则由真实后端 `demo` 子命令生成。默认 `demo` 用本地 SQLite 夹具走完真实统计、持久化和 AI 缓存恢复路径，因此页面呈现与生产运行一致：状态为 `complete / cached`，没有示例水印或示例专用摘要。
 
 ## 日报包含什么
@@ -33,7 +35,7 @@ python goldbach_daily.py demo
 3. **声明任务关联活动**：唯一 / 多 / 无 / 畸形标题 ID 分桶，以及 `declared_task_id × 天`；
 4. **当前队列**：24h 无非作者响应、open Issue 年龄和停滞复核候选；
 5. **评论增量较高讨论**：保留来源与标题，并展示对应 AI 概括；
-6. **AI 辅助阅读**：辅助主题、短摘要、风险候选、覆盖率和来源 node ID；
+6. **AI 辅助阅读**：辅助主题、短摘要、风险候选、覆盖率和来源 node ID；AI 概括与长线程摘要支持常用 Markdown 和 LaTeX 数学渲染，内嵌 KaTeX 输出 MathML，仍可离线阅读；
 7. **长线程摘要**：模板支持带引文的阻塞点 / 未决问题；生产 MVP 不用规则伪造，默认空数组；
 8. **数据质量**：来源覆盖率、分页完整性、采集区间、报告版本和修订关系。
 

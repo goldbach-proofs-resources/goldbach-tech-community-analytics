@@ -18,6 +18,8 @@
 - [ ] 24h 队列使用“截至目前仍无非作者响应”，不混入历史 cohort。
 - [ ] 停滞候选使用最后内容创建时间，不用 `updatedAt`。
 - [ ] AI pending / failed / withheld 不伪装成 reviewed。
+- [ ] 390,935 字符在线程日单块送审；超过 600,000 字符时按 node / 段落 / 字符无损分块，合并输入可递归分批，最终仍为一个线程日 item。
+- [ ] chunk / merge 均校验 JSON 和 source IDs 并累计 usage；中途预算耗尽为 pending，任一调用或校验失败为 failed，完整哈希 reviewed 缓存不重复调用。
 - [ ] `</script>`、Unicode 行分隔符和 HTML 特殊字符不能突破 JSON 数据块。
 - [ ] 同一数据重复生成，除明确的版本 / 时间字段外结果一致。
 

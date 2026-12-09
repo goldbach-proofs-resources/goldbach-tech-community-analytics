@@ -12,7 +12,7 @@
 
 在 **Actions → Daily community analytics → Run workflow** 选择：
 
-- `smoke`（默认）：运行 24 项离线测试、生产路径 demo，以及主站 Issues / Discussions `totalCount` 的最小只读 GraphQL 检查；不做全量采集、不调用 DeepSeek、不提交报告。
+- `smoke`（默认）：运行 29 项离线测试、生产路径 demo，以及主站 Issues / Discussions `totalCount` 的最小只读 GraphQL 检查；不做全量采集、不调用 DeepSeek、不提交报告。
 - `daily`：生成一天报告。`date` 可填 `YYYY-MM-DD`，留空则取北京时间昨天；`ai` 默认关闭，只有显式设为 `true` 才启用 DeepSeek。
 
 失败后可按同一报告日重新运行 daily。smoke 和 daily 的 artifact 保留 14 天，并在尽可能的情况下于失败时上传。`var/` 的 SQLite 状态只存在于本次 runner，不会提交；工作流只暂存 `reports/`。

@@ -513,9 +513,13 @@ class TestNetworkRetries(unittest.TestCase):
 class FakeDeepSeek:
     def __init__(self):
         self.calls = 0
+        self.texts = []
+        self.prompts = []
 
-    def complete(self, text, source_node_ids, max_tokens):
+    def complete(self, text, source_node_ids, max_tokens, prompt=None):
         self.calls += 1
+        self.texts.append(text)
+        self.prompts.append(prompt)
         return {
             "payload": {
                 "auxiliary_topic": "辅助主题",
@@ -545,13 +549,55 @@ def candidate(node_id, number, body="ordinary text"):
     }
 
 
+def nodes_candidate(bodies):
+    item = candidate("D_MANY", 88)
+    item["content"] = [
+        {
+            "node_id": f"C88_{index}",
+            "kind": "discussion_comment",
+            "created_at": START,
+            "body": body,
+        }
+        for index, body in enumerate(bodies)
+    ]
+    return item
+
+
+class ChunkFakeDeepSeek(FakeDeepSeek):
+    def __init__(self, chunk_summary="chunk summary", fail_on_merge=False):
+        super().__init__()
+        self.chunk_summary = chunk_summary
+        self.fail_on_merge = fail_on_merge
+
+    @property
+    def merge_calls(self):
+        return sum(prompt == g.AI_MERGE_PROMPT for prompt in self.prompts)
+
+    def complete(self, text, source_node_ids, max_tokens, prompt=None):
+        self.calls += 1
+        self.texts.append(text)
+        self.prompts.append(prompt)
+        if self.fail_on_merge and prompt == g.AI_MERGE_PROMPT:
+            raise g.AIError("merge failed")
+        return {
+            "payload": {
+                "auxiliary_topic": "merged topic" if prompt else "chunk topic",
+                "summary_zh": "merged summary" if prompt else self.chunk_summary,
+                "risk_flags": [],
+                "source_node_ids": list(source_node_ids),
+            },
+            "total_tokens": 7,
+        }
+
+
 class TestAI(BackendTestCase):
     def test_daily_ai_budget_defaults_are_one_hundred_times_larger(self):
         processor = g.AIProcessor(self.db, self.repo, DAY)
         self.assertEqual(processor.token_budget, 2_000_000)
         self.assertEqual(processor.call_budget, 5_000)
         self.assertEqual(processor.max_output_tokens, 600)
-        self.assertEqual(g.AI_INPUT_LIMIT, 24_000)
+        self.assertEqual(g.AI_INPUT_LIMIT, 600_000)
+        self.assertEqual(processor.input_limit, 600_000)
 
         parameters = inspect.signature(g.create_report).parameters
         self.assertEqual(parameters["ai_token_budget"].default, 2_000_000)
@@ -560,6 +606,19 @@ class TestAI(BackendTestCase):
         args = g.build_parser().parse_args(["daily", "--date", DAY])
         self.assertEqual(args.ai_token_budget, 2_000_000)
         self.assertEqual(args.ai_call_budget, 5_000)
+
+    def test_current_390935_character_case_stays_in_one_model_call(self):
+        item = candidate("D_CURRENT", 7367, "x" * 390_935)
+        self.assertEqual(len(g.ai_candidate_chunks(item)), 1)
+        fake = FakeDeepSeek()
+        result = g.AIProcessor(
+            self.db, self.repo, DAY, client=fake, token_budget=2_000_000
+        ).process([item])
+        self.assertEqual(result["reviewed"], 1)
+        self.assertEqual(fake.calls, 1)
+        self.assertEqual(fake.prompts, [None])
+        self.assertIn("x" * 390_935, fake.texts[0])
+        self.assertLessEqual(len(fake.texts[0]), g.AI_INPUT_LIMIT)
 
     def test_sensitive_withheld_budget_pending_cache_and_coverage(self):
         fake = FakeDeepSeek()
@@ -605,19 +664,157 @@ class TestAI(BackendTestCase):
         self.assertEqual(restored["reviewed"], 2)
         self.assertEqual(len(restored["items"]), 2)
 
-    def test_over_limit_input_is_pending_and_never_calls_model(self):
-        fake = FakeDeepSeek()
-        oversized = candidate("D_HUGE", 99, "x" * (g.AI_INPUT_LIMIT + 100))
+    def test_over_limit_input_is_fully_reviewed_merged_and_cached(self):
+        item = nodes_candidate(["x" * 400, "y" * 400, "z" * 400])
+        expected_chunks = len(g.ai_candidate_chunks(item, 400))
+        self.assertGreater(expected_chunks, 1)
+        fake = ChunkFakeDeepSeek()
         result = g.AIProcessor(
-            self.db, self.repo, DAY, client=fake, token_budget=1_000_000
-        ).process([oversized])
-        self.assertEqual(fake.calls, 0)
+            self.db,
+            self.repo,
+            DAY,
+            client=fake,
+            token_budget=100_000,
+            call_budget=100,
+            input_limit=400,
+        ).process([item])
+        self.assertEqual(result["reviewed"], 1)
+        self.assertEqual(result["eligible"], 1)
+        self.assertEqual(result["pending"], 0)
+        self.assertGreaterEqual(fake.merge_calls, 1)
+        self.assertEqual(fake.calls, expected_chunks + fake.merge_calls)
+        self.assertEqual(
+            set(result["items"][0]["source_node_ids"]),
+            {"D_MANY", "C88_0", "C88_1", "C88_2"},
+        )
+        for text, prompt in zip(fake.texts, fake.prompts):
+            self.assertLessEqual(len(text), 400)
+            if prompt == g.AI_MERGE_PROMPT:
+                self.assertNotIn("x" * 400, text)
+        usage = self.db.conn.execute("SELECT calls,tokens FROM ai_usage").fetchone()
+        self.assertEqual(usage["calls"], fake.calls)
+        self.assertEqual(usage["tokens"], fake.calls * 7)
+
+        cached_fake = ChunkFakeDeepSeek()
+        cached = g.AIProcessor(
+            self.db,
+            self.repo,
+            DAY,
+            client=cached_fake,
+            token_budget=100_000,
+            input_limit=400,
+        ).process([item])
+        self.assertEqual(cached_fake.calls, 0)
+        self.assertEqual(cached["reviewed"], 1)
+        self.assertEqual(cached["items"], result["items"])
+
+    def test_chunking_preserves_node_paragraph_and_character_coverage(self):
+        item = nodes_candidate(
+            ["short node", "first paragraph\n\nsecond paragraph\n\n" + "z" * 400, "tail"]
+        )
+        chunks = g.ai_candidate_chunks(item, 320)
+        self.assertGreater(len(chunks), 1)
+        original_ids = {item["thread_node_id"], *[n["node_id"] for n in item["content"]]}
+        for node in item["content"]:
+            reconstructed = "".join(
+                segment["body"]
+                for chunk in chunks
+                for segment in chunk["segments"]
+                if segment["node_id"] == node["node_id"]
+            )
+            self.assertEqual(reconstructed, node["body"])
+        self.assertEqual(
+            sum(
+                segment["node_id"] == "C88_0"
+                for chunk in chunks
+                for segment in chunk["segments"]
+            ),
+            1,
+            "a complete small node must not be split",
+        )
+        self.assertIn(
+            "first paragraph\n\n",
+            [segment["body"] for chunk in chunks for segment in chunk["segments"]],
+        )
+        for chunk in chunks:
+            self.assertLessEqual(len(chunk["text"]), 320)
+            self.assertIn("Title:", chunk["text"])
+            self.assertIn("Thread node_id:", chunk["text"])
+            self.assertIn("Chunk:", chunk["text"])
+            self.assertIn("node_id=", chunk["text"])
+            self.assertTrue(set(chunk["source_node_ids"]) <= original_ids)
+
+        hard_split = candidate("D_HARD", 89, "q" * 900)
+        hard_chunks = g.ai_candidate_chunks(hard_split, 300)
+        self.assertGreater(len(hard_chunks), 2)
+        self.assertEqual(
+            "".join(
+                segment["body"] for chunk in hard_chunks for segment in chunk["segments"]
+            ),
+            "q" * 900,
+        )
+
+    def test_merge_input_recurses_when_one_level_is_too_large(self):
+        item = nodes_candidate(["a" * 1800, "b" * 1800, "c" * 1800, "d" * 1800])
+        self.assertEqual(len(g.ai_candidate_chunks(item, 2_000)), 4)
+        fake = ChunkFakeDeepSeek(chunk_summary="s" * 700)
+        result = g.AIProcessor(
+            self.db,
+            self.repo,
+            DAY,
+            client=fake,
+            token_budget=100_000,
+            call_budget=100,
+            input_limit=2_000,
+        ).process([item])
+        self.assertEqual(result["reviewed"], 1)
+        self.assertEqual(fake.merge_calls, 3)
+        self.assertEqual(fake.calls, 7)
+        self.assertEqual(result["items"][0]["summary_zh"], "merged summary")
+
+    def test_chunk_budget_exhaustion_marks_thread_pending_after_real_usage(self):
+        fake = ChunkFakeDeepSeek()
+        item = candidate("D_BUDGET", 90, "x" * 1_000)
+        result = g.AIProcessor(
+            self.db,
+            self.repo,
+            DAY,
+            client=fake,
+            token_budget=100_000,
+            call_budget=1,
+            input_limit=300,
+        ).process([item])
+        self.assertEqual(fake.calls, 1)
         self.assertEqual(result["pending"], 1)
         self.assertEqual(result["reviewed"], 0)
         self.assertEqual(result["eligible"], 1)
+        self.assertEqual(result["items"], [])
+        usage = self.db.conn.execute("SELECT calls,tokens FROM ai_usage").fetchone()
+        self.assertEqual((usage["calls"], usage["tokens"]), (1, 7))
         row = self.db.conn.execute("SELECT status,error FROM ai_results").fetchone()
         self.assertEqual(row["status"], "pending")
-        self.assertEqual(row["error"], "input_over_limit")
+        self.assertEqual(row["error"], "daily AI budget exhausted")
+
+    def test_merge_failure_does_not_publish_successful_chunks_as_reviewed(self):
+        fake = ChunkFakeDeepSeek(fail_on_merge=True)
+        item = candidate("D_FAILED", 91, "x" * 1_000)
+        result = g.AIProcessor(
+            self.db,
+            self.repo,
+            DAY,
+            client=fake,
+            token_budget=100_000,
+            call_budget=100,
+            input_limit=300,
+        ).process([item])
+        self.assertGreater(fake.merge_calls, 0)
+        self.assertEqual(result["failed"], 1)
+        self.assertEqual(result["reviewed"], 0)
+        self.assertEqual(result["eligible"], 1)
+        self.assertEqual(result["items"], [])
+        row = self.db.conn.execute("SELECT status,error FROM ai_results").fetchone()
+        self.assertEqual(row["status"], "failed")
+        self.assertEqual(row["error"], "merge failed")
 
     def test_ai_hash_covers_edits_beyond_the_input_limit(self):
         prefix = "x" * (g.AI_INPUT_LIMIT + 100)

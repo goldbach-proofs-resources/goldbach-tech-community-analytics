@@ -53,6 +53,10 @@ class AIError(AnalyticsError):
     """An AI request or its response failed validation."""
 
 
+class AIBudgetExhausted(AIError):
+    """The next chunk or merge request would exceed a daily budget."""
+
+
 def utc_now() -> datetime:
     return datetime.now(UTC)
 
@@ -1416,7 +1420,15 @@ class ReportBuilder:
         return references[:200]
 
 
-AI_INPUT_LIMIT = 24_000
+AI_INPUT_LIMIT = 600_000
+AI_CHUNK_DIGITS = 12
+AI_MERGE_PROMPT = (
+    "你只在分块摘要之间做合并，不读取或推测原始正文，不判断数学成果、缺陷、"
+    "主任务或任务状态。只输出一个JSON对象，键严格为 auxiliary_topic, summary_zh, "
+    "risk_flags, source_node_ids。summary_zh是不超过300字的短摘要；risk_flags是"
+    "风险候选字符串数组；source_node_ids必须完整包含输入允许的全部节点ID，"
+    "不得添加其他ID或输出其他键。合并只能依据输入的各块摘要。"
+)
 
 
 def ai_candidate_text(
@@ -1441,14 +1453,124 @@ def ai_content_hash(candidate: Mapping[str, Any]) -> str:
     ).hexdigest()
 
 
+def _ai_chunk_prefix(candidate: Mapping[str, Any], index: int, total: int) -> str:
+    return (
+        f"Title: {candidate['title']}\n"
+        f"Thread node_id: {candidate['thread_node_id']}\n"
+        f"Chunk: {index:0{AI_CHUNK_DIGITS}d}/{total:0{AI_CHUNK_DIGITS}d}\n"
+    )
+
+
+def _ai_node_header(node: Mapping[str, Any], segment: int) -> str:
+    label = "Thread" if "kind" not in node else node["kind"]
+    return f"\n[{label} node_id={node['node_id']} segment={segment:0{AI_CHUNK_DIGITS}d}]\n"
+
+
+def _paragraphs_lossless(body: str) -> list[str]:
+    """Split after blank-line separators while retaining every original character."""
+    parts = re.split(r"(\n[ \t\r]*\n)", body)
+    paragraphs = []
+    for index in range(0, len(parts), 2):
+        paragraph = parts[index]
+        if index + 1 < len(parts):
+            paragraph += parts[index + 1]
+        if paragraph:
+            paragraphs.append(paragraph)
+    return paragraphs
+
+
+def ai_candidate_chunks(
+    candidate: Mapping[str, Any], input_limit: int = AI_INPUT_LIMIT
+) -> list[dict[str, Any]]:
+    """Return deterministic, lossless chunks no larger than input_limit.
+
+    Whole nodes are preferred.  An oversized node is split at preserved blank-
+    line boundaries, then by exact character counts only when one paragraph is
+    still too large.  Segment metadata allows tests to reconstruct every body.
+    """
+    if input_limit <= 0:
+        raise AIError("input_limit must be positive")
+    prefix_size = len(_ai_chunk_prefix(candidate, 1, 1))
+    capacity = input_limit - prefix_size
+    if capacity <= 0:
+        raise AIError("input_limit is too small for the title/chunk header")
+
+    atoms: list[dict[str, Any]] = []
+    for node in candidate["content"]:
+        body = node.get("body") or ""
+        whole_header = _ai_node_header(node, 1)
+        if len(whole_header) + len(body) <= capacity:
+            atoms.append({"node_id": node["node_id"], "body": body, "header": whole_header})
+            continue
+        if not body:
+            raise AIError("input_limit is too small for an empty node header")
+        segment = 0
+        for paragraph in _paragraphs_lossless(body):
+            remaining = paragraph
+            while remaining:
+                segment += 1
+                header = _ai_node_header(node, segment)
+                room = capacity - len(header)
+                if room <= 0:
+                    raise AIError("input_limit is too small for a node header")
+                piece = remaining[:room]
+                atoms.append({"node_id": node["node_id"], "body": piece, "header": header})
+                remaining = remaining[len(piece):]
+
+    groups: list[list[dict[str, Any]]] = []
+    current: list[dict[str, Any]] = []
+    used = 0
+    for atom in atoms:
+        size = len(atom["header"]) + len(atom["body"])
+        if size > capacity:
+            raise AIError("internal chunk atom exceeds input_limit")
+        if current and used + size > capacity:
+            groups.append(current)
+            current = []
+            used = 0
+        current.append(atom)
+        used += size
+    if current or not groups:
+        groups.append(current)
+    if len(groups) >= 10**AI_CHUNK_DIGITS:
+        raise AIError("too many input chunks")
+
+    chunks = []
+    total = len(groups)
+    for index, group in enumerate(groups, 1):
+        text = _ai_chunk_prefix(candidate, index, total) + "".join(
+            atom["header"] + atom["body"] for atom in group
+        )
+        if len(text) > input_limit:
+            raise AIError("internal chunk exceeds input_limit")
+        source_ids = {candidate["thread_node_id"], *[atom["node_id"] for atom in group]}
+        chunks.append(
+            {
+                "index": index,
+                "text": text,
+                "source_node_ids": sorted(source_ids),
+                "segments": [
+                    {"node_id": atom["node_id"], "body": atom["body"]} for atom in group
+                ],
+            }
+        )
+    return chunks
+
+
 class DeepSeekClient:
     def __init__(self, api_key: str, model: str = DEFAULT_MODEL, http: HttpClient | None = None):
         self.api_key = api_key
         self.model = model
         self.http = http or HttpClient(timeout=60.0)
 
-    def complete(self, text: str, source_node_ids: Sequence[str], max_tokens: int = 600) -> dict[str, Any]:
-        system = (
+    def complete(
+        self,
+        text: str,
+        source_node_ids: Sequence[str],
+        max_tokens: int = 600,
+        prompt: str | None = None,
+    ) -> dict[str, Any]:
+        system = prompt or (
             "你是社区内容的辅助阅读器，不判断数学成果、缺陷、主任务或任务状态。"
             "只输出一个JSON对象，键严格为 auxiliary_topic, summary_zh, risk_flags, "
             "source_node_ids。summary_zh是不超过300字的短摘要；risk_flags是风险候选"
@@ -1482,7 +1604,9 @@ class DeepSeekClient:
         return {"payload": parsed, "total_tokens": int(usage.get("total_tokens") or 0)}
 
 
-def validate_ai_payload(payload: Any, allowed_node_ids: set[str]) -> dict[str, Any]:
+def validate_ai_payload(
+    payload: Any, allowed_node_ids: set[str], require_all_sources: bool = False
+) -> dict[str, Any]:
     if not isinstance(payload, dict):
         raise AIError("AI output is not an object")
     expected = {"auxiliary_topic", "summary_zh", "risk_flags", "source_node_ids"}
@@ -1502,6 +1626,8 @@ def validate_ai_payload(payload: Any, allowed_node_ids: set[str]) -> dict[str, A
         raise AIError("AI source_node_ids must be a string array")
     if not set(nodes) <= allowed_node_ids:
         raise AIError("AI cited a source node ID outside the input")
+    if require_all_sources and set(nodes) != allowed_node_ids:
+        raise AIError("AI merge omitted one or more chunk source node IDs")
     return {
         "auxiliary_topic": topic.strip(),
         "summary_zh": summary.strip(),
@@ -1522,6 +1648,7 @@ class AIProcessor:
         token_budget: int = 2_000_000,
         call_budget: int = 5_000,
         max_output_tokens: int = 600,
+        input_limit: int = AI_INPUT_LIMIT,
     ):
         self.db = db
         self.repo = repo
@@ -1532,6 +1659,7 @@ class AIProcessor:
         self.token_budget = token_budget
         self.call_budget = call_budget
         self.max_output_tokens = max_output_tokens
+        self.input_limit = input_limit
 
     def _usage(self) -> tuple[int, int]:
         row = self.db.conn.execute(
@@ -1617,21 +1745,122 @@ class AIProcessor:
         result["status"] = "cached" if seen else "disabled"
         return result
 
+    @staticmethod
+    def _merge_request_text(reviews: Sequence[Mapping[str, Any]]) -> str:
+        summaries = [
+            {"chunks": review["chunks"], **review["payload"]} for review in reviews
+        ]
+        return json.dumps(
+            {"chunk_summaries": summaries}, ensure_ascii=False, separators=(",", ":")
+        )
+
+    def _merge_reviews(
+        self,
+        reviews: Sequence[Mapping[str, Any]],
+        call_model: Callable[..., dict[str, Any]],
+    ) -> dict[str, Any]:
+        """Hierarchically merge validated summaries without re-reading source text."""
+        current = list(reviews)
+        while len(current) > 1:
+            batches: list[list[Mapping[str, Any]]] = []
+            batch: list[Mapping[str, Any]] = []
+            for review in current:
+                if len(self._merge_request_text([review])) > self.input_limit:
+                    raise AIError("one merge summary exceeds input_limit")
+                proposed = [*batch, review]
+                if batch and len(self._merge_request_text(proposed)) > self.input_limit:
+                    batches.append(batch)
+                    batch = [review]
+                else:
+                    batch = proposed
+            if batch:
+                batches.append(batch)
+            if all(len(item) == 1 for item in batches):
+                raise AIError("merge summaries cannot be grouped within input_limit")
+
+            merged = []
+            for batch in batches:
+                if len(batch) == 1:
+                    merged.append(batch[0])
+                    continue
+                allowed = {
+                    node_id
+                    for review in batch
+                    for node_id in review["payload"]["source_node_ids"]
+                }
+                clean = call_model(
+                    self._merge_request_text(batch),
+                    sorted(allowed),
+                    prompt=AI_MERGE_PROMPT,
+                    require_all_sources=True,
+                )
+                merged.append(
+                    {
+                        "chunks": sorted(
+                            chunk for review in batch for chunk in review["chunks"]
+                        ),
+                        "payload": clean,
+                    }
+                )
+            current = merged
+        return current[0]["payload"]
+
+    def _review_candidate(
+        self, candidate: Mapping[str, Any], call_model: Callable[..., dict[str, Any]]
+    ) -> dict[str, Any]:
+        chunks = ai_candidate_chunks(candidate, self.input_limit)
+        reviews = []
+        for chunk in chunks:
+            clean = call_model(chunk["text"], chunk["source_node_ids"])
+            reviews.append({"chunks": [chunk["index"]], "payload": clean})
+        if len(reviews) == 1:
+            return reviews[0]["payload"]
+        return self._merge_reviews(reviews, call_model)
+
     def process(self, candidates: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         if self.client is None:
             return self.restore(candidates)
         result = ReportBuilder.empty_ai(self.model, self.prompt_version)
         result["status"] = "complete"
         calls, tokens = self._usage()
+
+        def call_model(
+            request_text: str,
+            source_node_ids: Sequence[str],
+            prompt: str | None = None,
+            require_all_sources: bool = False,
+        ) -> dict[str, Any]:
+            nonlocal calls, tokens
+            estimate = max(1, math.ceil(len(request_text) / 4)) + self.max_output_tokens
+            if calls + 1 > self.call_budget or tokens + estimate > self.token_budget:
+                raise AIBudgetExhausted("daily AI budget exhausted")
+            # Every physical chunk/merge operation consumes one logical call;
+            # transport retries and token accounting remain per operation.
+            calls += 1
+            self._add_usage(1, 0)
+            if prompt is None:
+                response = self.client.complete(
+                    request_text, sorted(source_node_ids), self.max_output_tokens
+                )
+            else:
+                response = self.client.complete(
+                    request_text,
+                    sorted(source_node_ids),
+                    self.max_output_tokens,
+                    prompt=prompt,
+                )
+            actual_tokens = max(0, int(response.get("total_tokens") or estimate))
+            tokens += actual_tokens
+            self._add_usage(0, actual_tokens)
+            return validate_ai_payload(
+                response.get("payload"),
+                set(source_node_ids),
+                require_all_sources=require_all_sources,
+            )
+
         for candidate in candidates:
             text = ai_candidate_text(candidate)
             digest = ai_content_hash(candidate)
-            # Never silently truncate production input.  The full-content hash
-            # remains useful for detecting later edits after the cutoff.
-            if len(text) > AI_INPUT_LIMIT:
-                self._save(candidate, digest, "pending", error="input_over_limit")
-                result["pending"] += 1
-                continue
             cached = self._cached(candidate, digest)
             if cached and cached["status"] in {"reviewed", "failed", "withheld_sensitive"}:
                 status = cached["status"]
@@ -1646,23 +1875,8 @@ class AIProcessor:
                 self._save(candidate, digest, "withheld_sensitive", error="suspected secret; not sent")
                 result["withheld_sensitive"] += 1
                 continue
-            allowed = {candidate["thread_node_id"], *[n["node_id"] for n in candidate["content"]]}
-            estimate = max(1, math.ceil(len(text) / 4)) + self.max_output_tokens
-            if calls + 1 > self.call_budget or tokens + estimate > self.token_budget:
-                self._save(candidate, digest, "pending", error="daily AI budget exhausted")
-                result["pending"] += 1
-                continue
             try:
-                # Count the logical call before transport: a failed request must
-                # consume call budget too.  Transport retries remain one logical
-                # AI item; token usage is added only when the provider reports it.
-                calls += 1
-                self._add_usage(1, 0)
-                response = self.client.complete(text, sorted(allowed), self.max_output_tokens)
-                actual_tokens = max(0, int(response.get("total_tokens") or estimate))
-                tokens += actual_tokens
-                self._add_usage(0, actual_tokens)
-                clean = validate_ai_payload(response.get("payload"), allowed)
+                clean = self._review_candidate(candidate, call_model)
                 item = {
                     "source": candidate["source"],
                     "number": candidate["number"],
@@ -1672,6 +1886,9 @@ class AIProcessor:
                 self._save(candidate, digest, "reviewed", payload=item)
                 result["reviewed"] += 1
                 result["items"].append(item)
+            except AIBudgetExhausted as exc:
+                self._save(candidate, digest, "pending", error=str(exc))
+                result["pending"] += 1
             except (AIError, CollectionError, KeyError, TypeError, ValueError) as exc:
                 self._save(candidate, digest, "failed", error=str(exc)[:1000])
                 result["failed"] += 1

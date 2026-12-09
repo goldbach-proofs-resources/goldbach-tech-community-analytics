@@ -118,7 +118,8 @@ python goldbach_daily.py daily `
 
 - 按线程 × 天聚合，内容哈希 + 模型 + prompt 版本缓存；
 - 疑似 secret 前置拒送，单列 `withheld_sensitive`；
-- 超预算或超输入上限进入 `pending`，不静默截断后冒充完整机审；
+- 单次调用最多 600,000 字符；更长输入按完整 node、段落、字符兜底无损分块，逐块机审并分层合并；
+- 预算耗尽进入 `pending`，调用或 JSON/source 校验异常进入 `failed`；分块与合并不增加线程日 eligibility；
 - `eligible = reviewed + pending + failed`；
 - AI 失败不影响 GitHub 活动事实；
 - token 预算是字符估算和 provider usage 记账，不等同于费用硬上限。
@@ -138,7 +139,7 @@ python -m py_compile goldbach_daily.py tests/test_goldbach_daily.py
 
 [`Daily community analytics`](.github/workflows/daily.yml) 每天北京时间 `04:00` 运行 daily，统计北京时间昨天并启用 DeepSeek；定时运行需要仓库 Secret `DEEPSEEK_API_KEY`。内置 `GITHUB_TOKEN` 用于主站只读采集和本仓库报告提交。
 
-也可在 Actions 页面手动运行：默认 `smoke` 执行 24 项离线测试、生产路径 demo 和最小只读 GraphQL 检查，不调用 AI；选择 `daily` 时可指定报告日期，并通过 `ai` 显式决定是否启用 DeepSeek。产物保留 14 天。只有完整且通过质量校验的 daily 报告才会提交到 `main`，生成文件位于 [`reports/`](reports/README.md)。
+也可在 Actions 页面手动运行：默认 `smoke` 执行 29 项离线测试、生产路径 demo 和最小只读 GraphQL 检查，不调用 AI；选择 `daily` 时可指定报告日期，并通过 `ai` 显式决定是否启用 DeepSeek。产物保留 14 天。只有完整且通过质量校验的 daily 报告才会提交到 `main`，生成文件位于 [`reports/`](reports/README.md)。
 
 ## 项目结构
 

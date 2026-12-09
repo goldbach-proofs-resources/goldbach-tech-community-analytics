@@ -134,6 +134,12 @@ python -m py_compile goldbach_daily.py tests/test_goldbach_daily.py
 
 前端自验包括 DOM 断言、恶意 URL、空数据、窄屏几何探针、打印、深色模式和 reduced-motion。模板说明见 [`web/TEMPLATE.md`](web/TEMPLATE.md)。
 
+## GitHub Actions 工作流
+
+[`Daily community analytics`](.github/workflows/daily.yml) 每天北京时间 `04:00` 运行 daily，统计北京时间昨天并启用 DeepSeek；定时运行需要仓库 Secret `DEEPSEEK_API_KEY`。内置 `GITHUB_TOKEN` 用于主站只读采集和本仓库报告提交。
+
+也可在 Actions 页面手动运行：默认 `smoke` 执行 23 项离线测试、生产路径 demo 和最小只读 GraphQL 检查，不调用 AI；选择 `daily` 时可指定报告日期，并通过 `ai` 显式决定是否启用 DeepSeek。产物保留 14 天。只有完整且通过质量校验的 daily 报告才会提交到 `main`，生成文件位于 [`reports/`](reports/README.md)。
+
 ## 项目结构
 
 ```text

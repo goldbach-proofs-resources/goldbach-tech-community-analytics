@@ -1,0 +1,225 @@
+name: Daily community analytics
+
+on:
+  schedule:
+    - cron: '0 20 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Run a read-only smoke check or generate a daily report
+        required: true
+        type: choice
+        default: smoke
+        options:
+          - smoke
+          - daily
+      date:
+        description: Report date in YYYY-MM-DD; empty means yesterday in Beijing
+        required: false
+        type: string
+        default: ''
+      ai:
+        description: Enable DeepSeek for a manual daily run
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: read
+  discussions: read
+
+concurrency:
+  group: daily-community-analytics-main
+  cancel-in-progress: false
+
+jobs:
+  analytics:
+    name: Community analytics
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Resolve mode, date, and AI policy
+        id: config
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_DATE: ${{ inputs.date }}
+          INPUT_AI: ${{ inputs.ai }}
+        run: |
+          set -euo pipefail
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import os
+          from datetime import date, datetime, timedelta
+          from zoneinfo import ZoneInfo
+
+          event = os.environ["EVENT_NAME"]
+          if event == "schedule":
+              mode = "daily"
+              requested_date = ""
+              ai_enabled = True
+          else:
+              mode = os.environ.get("INPUT_MODE") or "smoke"
+              requested_date = os.environ.get("INPUT_DATE", "").strip()
+              ai_enabled = mode == "daily" and os.environ.get("INPUT_AI", "").lower() == "true"
+
+          if mode not in {"smoke", "daily"}:
+              raise SystemExit(f"unsupported mode: {mode}")
+
+          report_date = ""
+          if mode == "daily":
+              if requested_date:
+                  parsed = date.fromisoformat(requested_date)
+                  if parsed.isoformat() != requested_date:
+                      raise SystemExit("date must use YYYY-MM-DD")
+                  report_date = requested_date
+              else:
+                  beijing = ZoneInfo("Asia/Shanghai")
+                  report_date = (datetime.now(beijing).date() - timedelta(days=1)).isoformat()
+
+          print(f"mode={mode}")
+          print(f"date={report_date}")
+          print(f"ai_enabled={str(ai_enabled).lower()}")
+          PY
+
+      - name: Run offline tests and production-path demo
+        if: steps.config.outputs.mode == 'smoke'
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -v
+          python -m py_compile goldbach_daily.py tests/test_goldbach_daily.py
+          mkdir -p smoke
+          python goldbach_daily.py demo --output smoke
+
+      - name: Check read-only GitHub source capabilities
+        if: steps.config.outputs.mode == 'smoke'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p smoke
+          gh api graphql \
+            -f query='query { repository(owner: "CGandGameEngineLearner", name: "goldbach-proofs") { issues { totalCount } discussions { totalCount } } }' \
+            > smoke/github-read-capability.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          payload = json.loads(Path("smoke/github-read-capability.json").read_text(encoding="utf-8"))
+          if payload.get("errors"):
+              raise SystemExit(f"GitHub GraphQL errors: {payload['errors']}")
+          repository = payload.get("data", {}).get("repository")
+          if not repository:
+              raise SystemExit("main repository is not readable")
+          counts = {}
+          for source in ("issues", "discussions"):
+              count = repository.get(source, {}).get("totalCount")
+              if not isinstance(count, int) or count < 0:
+                  raise SystemExit(f"invalid {source} totalCount")
+              counts[source] = count
+          summary = {
+              "repository": "CGandGameEngineLearner/goldbach-proofs",
+              "read_only": True,
+              "issues_total": counts["issues"],
+              "discussions_total": counts["discussions"],
+          }
+          Path("smoke/summary.json").write_text(
+              json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+          )
+          print(json.dumps(summary, ensure_ascii=False))
+          PY
+
+      - name: Collect and validate a complete daily report
+        if: steps.config.outputs.mode == 'daily'
+        env:
+          REPORT_DATE: ${{ steps.config.outputs.date }}
+          AI_ENABLED: ${{ steps.config.outputs.ai_enabled }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+        run: |
+          set -euo pipefail
+          if [[ "$AI_ENABLED" == "true" && -z "${DEEPSEEK_API_KEY:-}" ]]; then
+            echo "::error::AI is enabled but DEEPSEEK_API_KEY is not configured"
+            exit 1
+          fi
+
+          args=(
+            daily
+            --repo CGandGameEngineLearner/goldbach-proofs
+            --date "$REPORT_DATE"
+            --timezone Asia/Shanghai
+            --db var/analytics.sqlite3
+            --template web/report.template.html
+            --output reports
+          )
+          if [[ "$AI_ENABLED" == "true" ]]; then
+            args+=(--ai-enabled --ai-token-budget 20000 --ai-call-budget 50)
+          fi
+          python goldbach_daily.py "${args[@]}"
+
+          python - "$REPORT_DATE" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          day = sys.argv[1]
+          path = Path("reports") / f"{day}.json"
+          report = json.loads(path.read_text(encoding="utf-8"))
+          meta = report["report"]
+          quality = report["quality"]
+          if meta.get("date") != day:
+              raise SystemExit("generated report date does not match the requested date")
+          if meta.get("status") != "complete":
+              raise SystemExit(f"refusing to commit report status={meta.get('status')}")
+          if quality.get("pagination_complete") is not True:
+              raise SystemExit("refusing to commit incomplete pagination")
+          coverage = quality.get("source_coverage", {})
+          if coverage.get("issues") != 1.0 or coverage.get("discussions") != 1.0:
+              raise SystemExit("refusing to commit incomplete source coverage")
+          print(f"validated complete report: {path}")
+          PY
+
+      - name: Commit and push changed reports
+        if: ${{ success() && steps.config.outputs.mode == 'daily' }}
+        env:
+          REPORT_DATE: ${{ steps.config.outputs.date }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- reports
+          if git diff --cached --quiet --exit-code; then
+            echo "No report changes to commit"
+            exit 0
+          fi
+          git commit -m "chore(reports): add $REPORT_DATE daily report"
+          git push origin HEAD:main
+
+      - name: Upload smoke artifacts
+        if: ${{ always() && steps.config.outputs.mode == 'smoke' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: community-analytics-smoke-${{ github.run_id }}
+          path: smoke/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload daily artifacts
+        if: ${{ always() && steps.config.outputs.mode == 'daily' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: community-analytics-daily-${{ github.run_id }}
+          path: reports/
+          if-no-files-found: ignore
+          retention-days: 14

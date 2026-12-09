@@ -92,7 +92,7 @@ JS 不可用时同样显示这张卡片（另有 `<noscript>` 提示）。
 | `queues.no_non_author_response_24h[]` | 04 无响应队列表 | |
 | `queues.open_issue_age` | 04 open Issue 年龄分布条 | |
 | `queues.stale_open_issues[]` | 04 停滞候选表 | |
-| `high_activity_threads[]` | 05 评论增量较高讨论表 | 保留后端顺序，不二次排序 |
+| `high_activity_threads[]` | 05 评论增量较高讨论表（讨论 / 声明任务 ID / AI概括） | 保留后端顺序；AI概括取自 `ai.items`，见下 |
 | `ai.*` | 06 AI 审阅状态与覆盖 + 条目卡片 | |
 | `long_thread_digest.items[]` | 07 长线程摘要（可能阻塞 / 未决问题 + 引用 + 来源节点） | |
 | `references[]` | 08 引用与参考 | |
@@ -106,10 +106,25 @@ JS 不可用时同样显示这张卡片（另有 `<noscript>` 提示）。
 | --- | --- | --- |
 | 评论合计 | `issue_comments_new + discussion_top_level_comments_new + discussion_replies_new` | 活动事实卡片 |
 | 较前一日 | `trend` 中报告日与前一日的 `comments_new + replies_new` 之差 | 评论合计卡片；仅当 `trend` 含报告日且存在前一日 |
+| 任务评论合计 | `new_top_level_comments + new_replies` | 声明任务活动表的迷你条 |
 | 趋势合计 | 每日 `comments_new + replies_new` | 趋势数据表、图注 |
-| 任务 / 高增量评论合计 | `new_top_level_comments + new_replies` | 两张表的迷你条 |
 
 任一组成字段缺失时，派生值显示 `—` 而不是 `0`。
+
+### 05 表的「AI概括」列
+
+`high_activity_threads[]` 表只保留三列：**讨论**（类型徽章 + `#编号` + 标题链接）、**声明任务 ID**、**AI概括**。
+原生分类、顶层评论、回复、账号数、评论合计五列已移除。
+
+AI概括的取值规则（只读本报告数据，不调用 AI、不生成任何摘要）：
+
+1. 以 `source + ':' + number` 为键在 `ai.items` 中查找 `summary_zh`；
+2. 未命中时用 URL 兜底：比较 `host + path`（去掉结尾斜杠、忽略大小写）；
+3. 仍无命中或 `summary_zh` 为空时显示「未提供AI概括」，不伪造内容。
+
+摘要文本使用 `textContent` 写入，CSS `overflow-wrap: anywhere` + `word-break: break-word`；窄屏下该单元格改为整行块级显示，长摘要不会溢出。
+
+Issue / Discussion 编号按标识符渲染（不加千分位），其余计数仍使用千分位格式。
 
 ### 数字与空值
 
@@ -213,8 +228,20 @@ JS 不可用时同样显示这张卡片（另有 `<noscript>` 提示）。
 | 元素 | id | 默认 |
 | --- | --- | --- |
 | 统计口径（页头） | `caveat-details` | **关闭** |
-| 01–09 九个主区块 | `details-activity` … `details-quality` | 打开（`open` 属性） |
+| 01 活动事实 | `details-activity` | 打开 |
+| 02 近 7 日趋势 | `details-trend` | 打开 |
+| 03 声明任务活动 | `details-tasks` | **关闭** |
+| 04 无响应 / 停滞队列 | `details-queues` | **关闭** |
+| 05 评论增量较高讨论 | `details-high` | 打开 |
+| 06 AI 辅助阅读 | `details-ai` | 打开 |
+| 07 长线程摘要 | `details-digest` | 打开 |
+| 08 引用与参考 | `details-refs` | 打开 |
+| 09 数据质量与口径 | `details-quality` | 打开 |
 | 趋势数据表（02 内嵌） | `trend-details` | 关闭 |
+
+默认折叠的三处（统计口径、声明任务活动、无响应/停滞队列）与其余七节一样支持：
+hash / 页内导航自动展开（`#sec-tasks`、`#sec-queues`、`#details-tasks` 等均可），
+以及 `beforeprint` 全部展开、`afterprint` 逐项精确恢复。
 
 - `<summary>` 内直接放 `<h2>`（HTML 允许 summary 含 heading content），标题层级与 `section[aria-labelledby]` 语义保持不变。
 - 每个 `<section id="sec-…">` 仍是 hash 锚点；折叠指示器是 CSS 三角形（`::before` + border），不依赖字体或图片。
@@ -333,17 +360,20 @@ python "$env:TEMP\inject_preview.py"
      --dump-dom "file:///C:/.../web/preview.html" > "$env:TEMP\preview.dom.html"
    ```
 
-   在 dump 结果中确认：`is-unfilled` 已移除、提示卡片 `hidden`、9 个区块都有内容、样例数据的关键值（活动数字、趋势柱数、任务 ID、队列、年龄分布、AI 条目、长线程摘要、引用、质量说明）都出现。
+   在 dump 结果中确认：`is-unfilled` 已移除、提示卡片 `hidden`、9 个区块都有内容、样例数据的关键值（活动数字、趋势柱数、任务 ID、队列、年龄分布、AI 条目、长线程摘要、引用、质量说明）都出现；
+   05 表头恰为「讨论 / 声明任务 ID / AI概括」，已移除的原生分类、顶层评论、回复、账号数、评论合计五列不再出现；
+   样例中 `discussion 900101` 命中 `ai.items` 并显示其 `summary_zh`，`900102` 显示「未提供AI概括」。
 3. **色板检查**：在浅色与深色两种模式下读取 45 个元素的**计算色值**（页面底色、卡片、表头、状态条、徽章、四根柱、图例、分布条、页脚、链接……），
    逐个与第 4 节的 ProofMesh 色值比对，要求完全相等；同时确认模板内没有 `rgb()` / `rgba()` / `hsl()` 与色板外色值。
 4. **折叠契约检查**：
-   - 初始状态：统计口径关闭、9 个主区块打开、趋势数据表关闭；
+   - 初始状态：统计口径关闭、`details-tasks` 与 `details-queues` 关闭、其余 7 节打开、趋势数据表关闭；
    - 关闭任一区块不影响其他 details；
    - **外层 section 锚点回归**：先把 `#details-quality` / `#details-ai` 真正关闭（并断言已关闭），再设 `location.hash = '#sec-quality'` / `'#sec-ai'` 并派发 `hashchange`，断言对应 details 被展开；
    - details 自身锚点 `#details-refs` 与嵌套 `#trend-table`（先关闭整条链再导航）同样断言展开；
    - summary 可聚焦（`tabIndex >= 0` 且 `focus()` 生效）；
    - `beforeprint` 后全部展开，`afterprint` 后状态与打印前逐项一致，统计口径回到关闭；
-   - **无 JS 变体**（剥离渲染脚本）下 11 个 details 仍存在、9 个 open、点击 summary 仍能原生切换。
+   - **无 JS 变体**（剥离渲染脚本）下 11 个 details 仍存在、7 个 open、点击 summary 仍能原生切换。
+   - 额外回归：默认折叠的 `#sec-tasks` / `#sec-queues` 也能被 hash 展开。
 
    > 回归测试必须先关闭目标再导航，否则断言会被「默认本来就是 open」掩盖；已用「还原修复」的方式验证该测试确实能捕获该缺陷。
 5. **界面精简检查**：

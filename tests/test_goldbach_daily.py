@@ -1,4 +1,5 @@
 import csv
+import inspect
 import io
 import json
 import os
@@ -545,6 +546,21 @@ def candidate(node_id, number, body="ordinary text"):
 
 
 class TestAI(BackendTestCase):
+    def test_daily_ai_budget_defaults_are_one_hundred_times_larger(self):
+        processor = g.AIProcessor(self.db, self.repo, DAY)
+        self.assertEqual(processor.token_budget, 2_000_000)
+        self.assertEqual(processor.call_budget, 5_000)
+        self.assertEqual(processor.max_output_tokens, 600)
+        self.assertEqual(g.AI_INPUT_LIMIT, 24_000)
+
+        parameters = inspect.signature(g.create_report).parameters
+        self.assertEqual(parameters["ai_token_budget"].default, 2_000_000)
+        self.assertEqual(parameters["ai_call_budget"].default, 5_000)
+
+        args = g.build_parser().parse_args(["daily", "--date", DAY])
+        self.assertEqual(args.ai_token_budget, 2_000_000)
+        self.assertEqual(args.ai_call_budget, 5_000)
+
     def test_sensitive_withheld_budget_pending_cache_and_coverage(self):
         fake = FakeDeepSeek()
         processor = g.AIProcessor(

@@ -570,6 +570,8 @@ h1 {
 .data-table .cell-id { min-width: 120px; max-width: 240px; }
 
 .thread-links { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.thread-cell { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.ai-summary-cell { display: block; min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
 
 .src-badge {
   display: inline-block;
@@ -826,11 +828,13 @@ html.is-unfilled .page-shell { display: none; }
     color: var(--text-3);
   }
   .data-table tbody td.cell-title,
-  .data-table tbody td.cell-id {
+  .data-table tbody td.cell-id,
+  .data-table tbody td.cell-ai {
     display: block;
   }
   .data-table tbody td.cell-title::before,
-  .data-table tbody td.cell-id::before {
+  .data-table tbody td.cell-id::before,
+  .data-table tbody td.cell-ai::before {
     display: block;
     max-width: none;
     margin-bottom: 2px;
@@ -1021,7 +1025,7 @@ html.is-unfilled .page-shell { display: none; }
     </section>
 
     <section class="section" id="sec-tasks" aria-labelledby="h-tasks">
-      <details class="section-details" id="details-tasks" open>
+      <details class="section-details" id="details-tasks">
         <summary class="section-summary">
           <h2 id="h-tasks"><span class="sec-index" aria-hidden="true">03</span>声明任务活动</h2>
           <span class="section-note">按当前标题中的声明任务 ID 归集当日活跃线程。</span>
@@ -1036,7 +1040,7 @@ html.is-unfilled .page-shell { display: none; }
     </section>
 
     <section class="section" id="sec-queues" aria-labelledby="h-queues">
-      <details class="section-details" id="details-queues" open>
+      <details class="section-details" id="details-queues">
         <summary class="section-summary">
           <h2 id="h-queues"><span class="sec-index" aria-hidden="true">04</span>无响应 / 停滞队列</h2>
           <span class="section-note">24 小时无非作者响应、open Issue 年龄分布与停滞候选。</span>
@@ -1055,7 +1059,7 @@ html.is-unfilled .page-shell { display: none; }
       <details class="section-details" id="details-high" open>
         <summary class="section-summary">
           <h2 id="h-high"><span class="sec-index" aria-hidden="true">05</span>评论增量较高讨论</h2>
-          <span class="section-note">当日评论增量较高的线程；顺序与后端一致。</span>
+          <span class="section-note">当日评论增量较高的线程；AI概括取自本报告的 AI 辅助阅读条目。</span>
         </summary>
         <div class="section-body">
           <div id="high-activity-table"></div>
@@ -1561,6 +1565,18 @@ html.is-unfilled .page-shell { display: none; }
     if (n === null) return el('span', { class: 'missing-text', text: '—' });
     if (n === 0) return el('span', { class: 'zero-text', text: '0' });
     return document.createTextNode(formatInt(n));
+  }
+
+  /* Issue / Discussion 编号是标识符，不加千分位 */
+  function fmtIdNumber(value) {
+    var n = count(value);
+    return n === null ? '—' : String(n);
+  }
+
+  function idNumberNode(value) {
+    var n = count(value);
+    if (n === null) return el('span', { class: 'missing-text', text: '—' });
+    return document.createTextNode(String(n));
   }
 
   /* =======================================================
@@ -2120,7 +2136,7 @@ html.is-unfilled .page-shell { display: none; }
         caption: '24 小时无非作者响应（' + noResp.length + ' 条）',
         columns: [
           { label: '类型', cell: function (r) { return sourceBadge(r.source); } },
-          { label: '编号', align: 'right', cell: function (r) { return numberNode(r.number); } },
+          { label: '编号', align: 'right', cell: function (r) { return idNumberNode(r.number); } },
           {
             label: '标题', cls: 'cell-title',
             cell: function (r) {
@@ -2181,7 +2197,7 @@ html.is-unfilled .page-shell { display: none; }
       host3.appendChild(buildTable({
         caption: '停滞候选（' + stale.length + ' 条）',
         columns: [
-          { label: '编号', align: 'right', cell: function (r) { return numberNode(r.number); } },
+          { label: '编号', align: 'right', cell: function (r) { return idNumberNode(r.number); } },
           {
             label: '标题', cls: 'cell-title',
             cell: function (r) { return link(r.url, str(r.title) || '（无标题）'); }
@@ -2202,7 +2218,46 @@ html.is-unfilled .page-shell { display: none; }
     }
   }
 
-  function renderHighActivity(rows) {
+  /* AI概括索引：只读本报告 ai.items，不调用 AI，也不生成任何摘要 */
+  function normalizeUrlKey(href) {
+    try {
+      var u = new URL(href);
+      return (u.host + u.pathname.replace(/\/+$/, '')).toLowerCase();
+    } catch (e) {
+      return String(href).replace(/\/+$/, '').toLowerCase();
+    }
+  }
+
+  function buildAiSummaryIndex(ai) {
+    var byKey = Object.create(null);
+    var byUrl = Object.create(null);
+    arr(ai.items).forEach(function (item) {
+      if (!isObject(item)) return;
+      var summary = str(item.summary_zh);
+      if (!summary) return;
+      var num = count(item.number);
+      if (num !== null) byKey[str(item.source).toLowerCase() + ':' + num] = summary;
+      var href = safeUrl(item.url);
+      if (href) byUrl[normalizeUrlKey(href)] = summary;
+    });
+    return { byKey: byKey, byUrl: byUrl };
+  }
+
+  function lookupAiSummary(index, row) {
+    var num = count(row.number);
+    if (num !== null) {
+      var hit = index.byKey[str(row.source).toLowerCase() + ':' + num];
+      if (hit) return hit;
+    }
+    var href = safeUrl(row.url);
+    if (href) {
+      var byUrl = index.byUrl[normalizeUrlKey(href)];
+      if (byUrl) return byUrl;
+    }
+    return '';
+  }
+
+  function renderHighActivity(rows, ai) {
     var host = byId('high-activity-table');
     clearNode(host);
     var list = rows.filter(isObject);
@@ -2211,36 +2266,28 @@ html.is-unfilled .page-shell { display: none; }
       return;
     }
 
-    var maxTotal = 0;
-    list.forEach(function (t) {
-      var a = count(t.new_top_level_comments) || 0;
-      var b = count(t.new_replies) || 0;
-      if (a + b > maxTotal) maxTotal = a + b;
-    });
+    var index = buildAiSummaryIndex(isObject(ai) ? ai : {});
 
     host.appendChild(buildTable({
       caption: '评论增量较高的线程（' + list.length + ' 条）',
       columns: [
-        { label: '类型', cell: function (t) { return sourceBadge(t.source); } },
-        { label: '编号', align: 'right', cell: function (t) { return numberNode(t.number); } },
-        { label: '标题', cls: 'cell-title', cell: function (t) { return link(t.url, str(t.title) || '（无标题）'); } },
-        { label: '声明任务 ID', cls: 'cell-id', cell: function (t) { return idCell(t.declared_task_id); } },
         {
-          label: '原生分类',
+          label: '讨论', cls: 'cell-title',
           cell: function (t) {
-            return str(t.native_category) ? chip(str(t.native_category)) : el('span', { class: 'muted-text', text: '未提供' });
+            return el('div', { class: 'thread-cell' }, [
+              sourceBadge(t.source),
+              el('span', { class: 'num-text', text: '#' + fmtIdNumber(t.number) }),
+              link(t.url, str(t.title) || '（无标题）')
+            ]);
           }
         },
-        { label: '顶层评论', align: 'right', cell: function (t) { return numberNode(t.new_top_level_comments); } },
-        { label: '回复', align: 'right', cell: function (t) { return numberNode(t.new_replies); } },
-        { label: '账号数', align: 'right', cell: function (t) { return numberNode(t.commenting_accounts); } },
+        { label: '声明任务 ID', cls: 'cell-id', cell: function (t) { return idCell(t.declared_task_id); } },
         {
-          label: '评论合计', align: 'right', tag: '派生',
+          label: 'AI概括', cls: 'cell-ai',
           cell: function (t) {
-            var a = count(t.new_top_level_comments);
-            var b = count(t.new_replies);
-            if (a === null || b === null) return el('span', { class: 'missing-text', text: '—' });
-            return [miniBar(a + b, maxTotal), numberNode(a + b)];
+            var summary = lookupAiSummary(index, t);
+            if (!summary) return el('span', { class: 'muted-text', text: '未提供AI概括' });
+            return el('span', { class: 'ai-summary-cell', text: summary });
           }
         }
       ],
@@ -2333,7 +2380,7 @@ html.is-unfilled .page-shell { display: none; }
       var card = el('article', { class: 'card ai-item' });
       var head2 = el('div', { class: 'ai-item-head' }, [
         sourceBadge(item.source),
-        el('span', { class: 'num-text', text: '#' + fmtCount(item.number) }),
+        el('span', { class: 'num-text', text: '#' + fmtIdNumber(item.number) }),
         link(item.url, '打开线程')
       ]);
       card.appendChild(head2);
@@ -2534,7 +2581,7 @@ html.is-unfilled .page-shell { display: none; }
     renderTrend(trend, report);
     renderTasks(arr(data.tasks), attr, activity);
     renderQueues(queues, tz);
-    renderHighActivity(arr(data.high_activity_threads));
+    renderHighActivity(arr(data.high_activity_threads), ai);
     renderAI(ai);
     renderDigest(digest);
     renderReferences(arr(data.references));

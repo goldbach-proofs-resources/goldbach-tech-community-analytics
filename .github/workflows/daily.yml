@@ -164,7 +164,7 @@ jobs:
             --output reports
           )
           if [[ "$AI_ENABLED" == "true" ]]; then
-            args+=(--ai-enabled --ai-token-budget 20000 --ai-call-budget 50)
+            args+=(--ai-enabled --ai-token-budget 2000000 --ai-call-budget 5000)
           fi
           python goldbach_daily.py "${args[@]}"
 

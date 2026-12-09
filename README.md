@@ -32,12 +32,12 @@ python goldbach_daily.py demo
 2. **近 7 日趋势**：原生 SVG 图表和数据表；
 3. **声明任务关联活动**：唯一 / 多 / 无 / 畸形标题 ID 分桶，以及 `declared_task_id × 天`；
 4. **当前队列**：24h 无非作者响应、open Issue 年龄和停滞复核候选；
-5. **评论增量较高讨论**：附评论账号数，不称为成果排行；
+5. **评论增量较高讨论**：保留来源与标题，并展示对应 AI 概括；
 6. **AI 辅助阅读**：辅助主题、短摘要、风险候选、覆盖率和来源 node ID；
 7. **长线程摘要**：模板支持带引文的阻塞点 / 未决问题；生产 MVP 不用规则伪造，默认空数组；
 8. **数据质量**：来源覆盖率、分页完整性、采集区间、报告版本和修订关系。
 
-日报采用 [ProofMesh](https://proofmesh.goldbach.tech/) 的米白／墨绿／金色主题。9 个数据节均可独立折叠，顶部“统计口径”默认折叠；页内导航会自动展开目标节，打印时全部展开并在打印后恢复原状态。
+日报采用 [ProofMesh](https://proofmesh.goldbach.tech/) 的米白／墨绿／金色主题。9 个数据节均可独立折叠，顶部“统计口径”、“声明任务活动”和“无响应 / 停滞队列”默认折叠；页内导航会自动展开目标节，打印时全部展开并在打印后恢复原状态。
 
 详细口径见 [`docs/DATA_DEFINITIONS.md`](docs/DATA_DEFINITIONS.md)，验收清单见 [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md)。
 
@@ -112,8 +112,8 @@ $env:DEEPSEEK_MODEL = '<model-id>'
 python goldbach_daily.py daily `
   --date 2026-12-08 `
   --ai-enabled `
-  --ai-token-budget 20000 `
-  --ai-call-budget 50
+  --ai-token-budget 2000000 `
+  --ai-call-budget 5000
 ```
 
 - 按线程 × 天聚合，内容哈希 + 模型 + prompt 版本缓存；
@@ -138,7 +138,7 @@ python -m py_compile goldbach_daily.py tests/test_goldbach_daily.py
 
 [`Daily community analytics`](.github/workflows/daily.yml) 每天北京时间 `04:00` 运行 daily，统计北京时间昨天并启用 DeepSeek；定时运行需要仓库 Secret `DEEPSEEK_API_KEY`。内置 `GITHUB_TOKEN` 用于主站只读采集和本仓库报告提交。
 
-也可在 Actions 页面手动运行：默认 `smoke` 执行 23 项离线测试、生产路径 demo 和最小只读 GraphQL 检查，不调用 AI；选择 `daily` 时可指定报告日期，并通过 `ai` 显式决定是否启用 DeepSeek。产物保留 14 天。只有完整且通过质量校验的 daily 报告才会提交到 `main`，生成文件位于 [`reports/`](reports/README.md)。
+也可在 Actions 页面手动运行：默认 `smoke` 执行 24 项离线测试、生产路径 demo 和最小只读 GraphQL 检查，不调用 AI；选择 `daily` 时可指定报告日期，并通过 `ai` 显式决定是否启用 DeepSeek。产物保留 14 天。只有完整且通过质量校验的 daily 报告才会提交到 `main`，生成文件位于 [`reports/`](reports/README.md)。
 
 ## 项目结构
 

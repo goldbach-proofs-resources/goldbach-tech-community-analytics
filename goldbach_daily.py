@@ -1519,8 +1519,8 @@ class AIProcessor:
         model: str = DEFAULT_MODEL,
         prompt_version: str = DEFAULT_PROMPT_VERSION,
         client: DeepSeekClient | None = None,
-        token_budget: int = 20_000,
-        call_budget: int = 50,
+        token_budget: int = 2_000_000,
+        call_budget: int = 5_000,
         max_output_tokens: int = 600,
     ):
         self.db = db
@@ -1844,8 +1844,8 @@ def create_report(
     ai_enabled: bool = False,
     ai_model: str = DEFAULT_MODEL,
     prompt_version: str = DEFAULT_PROMPT_VERSION,
-    ai_token_budget: int = 20_000,
-    ai_call_budget: int = 50,
+    ai_token_budget: int = 2_000_000,
+    ai_call_budget: int = 5_000,
     generated_at: datetime | None = None,
 ) -> dict[str, Any]:
     builder = ReportBuilder(db, repo, day, timezone_name)
@@ -2182,8 +2182,8 @@ def build_parser() -> argparse.ArgumentParser:
     daily.add_argument("--ai-enabled", action="store_true", help="opt in to DeepSeek content sending")
     daily.add_argument("--ai-model", default=os.environ.get("DEEPSEEK_MODEL", DEFAULT_MODEL))
     daily.add_argument("--ai-prompt-version", default=DEFAULT_PROMPT_VERSION)
-    daily.add_argument("--ai-token-budget", type=int, default=20_000)
-    daily.add_argument("--ai-call-budget", type=int, default=50)
+    daily.add_argument("--ai-token-budget", type=int, default=2_000_000)
+    daily.add_argument("--ai-call-budget", type=int, default=5_000)
 
     report = sub.add_parser("report", help="render from SQLite without network or new AI calls")
     report.add_argument("--repo")

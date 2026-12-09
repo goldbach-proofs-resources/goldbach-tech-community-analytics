@@ -66,6 +66,15 @@ JS 不可用时同样显示这张卡片（另有 `<noscript>` 提示）。
 数据契约以 `examples/report.sample.json` 为准；模板对**额外字段宽容**（忽略或按需展示），
 但不会改变既有字段含义。所有数组允许为空，缺失字段与 `0` 严格区分。
 
+生产路径当前额外输出的字段会被安全忽略（不报错、不影响布局）：
+`trend[].issue_comments_new` / `discussion_top_level_comments_new` / `discussion_replies_new` / `active_threads` / `active_accounts`、
+`tasks[].mentioned_task_ids`、`queues.as_of`、`queues.*[].mentioned_task_ids`、`ai.coverage`、`quality.source_content_hash`。
+
+`ai.status` 支持 `demo` / `disabled` / `off` / `none` / `enabled` / `ok` / `active` / `cached` / `partial` / `error` / `failed`；
+未收录的值按原样显示为中性徽章。只有明确声明 `disabled` / `off` / `none` 时才提示「AI 辅助阅读未启用」，
+未知状态不会被误报为未启用。`references[].kind` 支持 `issue` / `discussion` / `pr` / `publication` / `other`（显示为「其他」），其余按原样显示。
+线程与引用链接的可见文字取 URL 路径的**最后两段**（如 `discussions/900101`），完整地址保留在 `title` 与 `href` 中。
+
 | 数据字段 | 渲染位置 | 备注 |
 | --- | --- | --- |
 | `schema_version` | 页脚、数据质量 → 报告元信息 | |
@@ -75,7 +84,7 @@ JS 不可用时同样显示这张卡片（另有 `<noscript>` 提示）。
 | `report.collection_started_at` / `collection_finished_at` | 页头「采集区间」 | 自动计算用时 |
 | `report.generated_at` | 页头「生成时间」、页脚 | |
 | `report.report_version` / `supersedes` | 页头徽章 + 元信息 | `supersedes` 非空时显示「修订版 · 替代 vN」 |
-| `report.status` | 状态条、徽章、水印、常驻口径条 | 见第 3 节 |
+| `report.status` | 状态徽章、（必要时）短状态条 | 见第 3 节 |
 | `activity.*` | 01 活动事实（7 张卡片） | 另加 1 张「评论合计」派生卡片 |
 | `trend[]` | 02 近 7 日趋势（两张原生 SVG + 数据表） | |
 | `task_attribution.*` | 03 标题任务 ID 分桶（分布条 + 图例 + 合计交叉核对） | |
@@ -117,19 +126,22 @@ JS 不可用时同样显示这张卡片（另有 `<noscript>` 提示）。
 
 ---
 
-## 3. 状态、徽章与水印
+## 3. 状态与徽章
 
-| `report.status` | 徽章 | 水印 | 状态条 |
-| --- | --- | --- | --- |
-| `demo` | 示例数据 | 示例数据 | 示例数据：本页数字来自虚构样例…… |
-| `provisional` | 临时数据 | 临时数据 | 临时数据：当前采集未能证明完整覆盖全部嵌套回复…… |
-| `incomplete` | 数据不完整 | 数据不完整 | 数据不完整：采集未能覆盖全部内容…… |
-| `ok` / `final` / `complete` / `production` | 正式数据 | 无 | 正式数据：采集与分页均已完成。 |
-| 其他 / 缺失 | 状态：<原值> / 状态未提供 | 非正式数据（未知状态时） | 说明模板未内置该状态 |
+界面只保留「一个小状态徽章 +（必要时）一条短状态条」，不再有水印、常驻警告条或重复的口径横幅。
 
-- `quality.pagination_complete === false` 时额外加「分页不完整」红色徽章，并在状态条末尾追加说明。
-- 水印是 CSS 伪元素文本（`body::before` + `content: attr(data-watermark)`），不使用任何图片；固定定位、不拦截点击、打印时降低不透明度。
-- 三条口径提示始终可见：页头「阅读口径」折叠面板（默认折叠，summary 上带一行摘要）+ 滚动时常驻的顶部口径条（活动 ≠ 研究进展 / 声明任务关联未验证 / AI 仅辅助）。
+| `report.status` | 徽章 | 状态条 |
+| --- | --- | --- |
+| `demo` | 示例数据 | 示例数据：数字来自样例，不代表真实统计。 |
+| `provisional` | 临时数据 | 临时数据：数字可能在后续对账后修订。 |
+| `incomplete` | 数据不完整 | 数据不完整：采集未覆盖全部内容。 |
+| `ok` / `final` / `complete` / `production` | 正式数据 | **无**（正式页面不出现任何横幅） |
+| 其他 / 缺失 | 状态：<原值> / 状态未提供 | 无 |
+
+- 页头徽章行：状态徽章 +「分页不完整」（仅当 `pagination_complete === false`）+「修订版 · 替代 vN」（仅当 `supersedes` 非空）+ AI 状态徽章。
+  `pagination_complete === true` 时页头不再显示「分页完整」徽章，避免正式页面出现冗余标记；该信息仍保留在 09 数据质量卡片内。
+- **已移除**：CSS 文字水印（`body::before` + `data-watermark`）、常驻口径条（`.sticky-bar`）、状态条里的长段解释文字。
+- 三条口径提示保留在页头「统计口径」折叠面板（默认折叠，内容为三句短句），不再在页面其他位置重复。
 - 状态只影响视觉强度，不改变任何数字。
 - 状态配色与 ProofMesh 语义色一一对应：demo → tasks（金色）、provisional → warning、incomplete → error、complete/ok → verified，详见第 4 节。
 
@@ -200,19 +212,20 @@ JS 不可用时同样显示这张卡片（另有 `<noscript>` 提示）。
 
 | 元素 | id | 默认 |
 | --- | --- | --- |
-| 阅读口径（页头） | `caveat-details` | **关闭** |
+| 统计口径（页头） | `caveat-details` | **关闭** |
 | 01–09 九个主区块 | `details-activity` … `details-quality` | 打开（`open` 属性） |
 | 趋势数据表（02 内嵌） | `trend-details` | 关闭 |
 
 - `<summary>` 内直接放 `<h2>`（HTML 允许 summary 含 heading content），标题层级与 `section[aria-labelledby]` 语义保持不变。
 - 每个 `<section id="sec-…">` 仍是 hash 锚点；折叠指示器是 CSS 三角形（`::before` + border），不依赖字体或图片。
+- 统计口径面板内容只有三句短句（活动不等于研究进展；标题任务关联未经任务目录核验；AI 内容仅作辅助），summary 不再重复解释。
 - 脚本只做两件事（模板中只有 3 处 `.open` 赋值）：
   1. `hashchange` 与首次渲染后展开目标所在折叠块，必要时再 `scrollIntoView()`。展开规则：
      - 目标自身是 `<details>`（如 `#details-ai`、`#caveat-details`），或位于 details 内部（如 `#trend-table`）：展开目标自身与**全部祖先** details；
      - 目标是外层 `<section id="sec-…">`（页内导航与 hash 的实际锚点）：展开它的**直接子** `details.section-details`（如 `#sec-ai → #details-ai`）。
 
      两条规则同时生效，因此 `#sec-ai`、`#details-ai`、`#trend-table` 三类锚点都能正确展开。
-  2. `beforeprint` 展开**全部** details，`afterprint` 逐个恢复打印前的状态（阅读口径因此回到默认关闭）。
+  2. `beforeprint` 展开**全部** details，`afterprint` 逐个恢复打印前的状态（统计口径因此回到默认关闭）。
 - 不使用动画、定时器或 JS 按钮；窄屏下 summary 内的标题与说明自动换行。
 
 ---
@@ -223,14 +236,14 @@ JS 不可用时同样显示这张卡片（另有 `<noscript>` 提示）。
 | --- | --- |
 | ≥ 980px | 活动卡片 4 列；趋势图左右两栏；表格原样 |
 | 720–980px | 活动卡片 2 列；趋势图单列；宽表在 `.table-wrap` 内横向滚动（页面本身不横向溢出） |
-| ≤ 720px | 表格改为卡片式堆叠（每个单元格用 `data-label` 显示列名）；口径条切换为单行紧凑文案 |
+| ≤ 720px | 表格改为卡片式堆叠（每个单元格用 `data-label` 显示列名） |
 | ≤ 480px | 活动卡片与元信息单列 |
 
 打印（`@media print`）：
 
-- 强制使用 ProofMesh 浅色真实色板、去掉阴影、隐藏章节导航与常驻口径条（阅读口径折叠面板仍在页头）。
+- 强制使用 ProofMesh 浅色真实色板、去掉阴影、隐藏章节导航（统计口径折叠面板仍在页头）。
 - `break-inside: avoid` 作用于卡片、表格行、图表；`break-after: avoid` 作用于 summary。
-- `beforeprint` 事件会展开**所有** `<details>`（含默认关闭的阅读口径与趋势数据表），`afterprint` 逐个恢复打印前的状态。
+- `beforeprint` 事件会展开**所有** `<details>`（含默认关闭的统计口径与趋势数据表），`afterprint` 逐个恢复打印前的状态。
 - 带 `print-url` 类的链接在打印时追加 `(URL)`，便于纸质追溯。
 
 ---
@@ -260,8 +273,8 @@ payload = (payload.replace("<", "\\u003c").replace(">", "\\u003e")
 assert template.count(PLACEHOLDER) == 1
 rendered = template.replace(PLACEHOLDER, payload)
 
-marker = ("<!-- preview.html: generated from examples/report.sample.json for visual checks only. "
-          "All numbers are fictional sample data (report.status = demo). -->\n")
+marker = ("<!-- preview.html: generated from examples/report.sample.json for visual checks only; "
+          "report.status = %s. -->\n" % data.get("report", {}).get("status", "unknown"))
 doctype = "<!DOCTYPE html>\n"
 assert rendered.startswith(doctype)
 PREVIEW.write_text(doctype + marker + rendered[len(doctype):], encoding="utf-8", newline="\n")
@@ -273,8 +286,9 @@ PowerShell：
 python "$env:TEMP\inject_preview.py"
 ```
 
-预览文件与后端真实产物的唯一差别是 DOCTYPE 后的那行注释；样例 `status = "demo"`，
-所以预览页自带「示例数据」水印、徽章与状态条，**不会**被误认为真实统计。
+预览文件与后端真实产物的唯一差别是 DOCTYPE 后的那行注释（内容取自样例的实际 `report.status`）。
+当前样例由后端生产路径生成（`status = complete`、`ai.status = cached`），因此预览页就是一张正式页面：
+没有状态条、没有水印、没有常驻警告条，只有「正式数据」徽章与 AI 状态徽章。
 
 ---
 
@@ -288,8 +302,8 @@ python "$env:TEMP\inject_preview.py"
 - 数字与状态都不只靠颜色表达：0 / 缺失有文字差异，状态徽章始终带文字，分布条带图例与数值。
 - 焦点：所有可聚焦元素有 `:focus-visible` 描边；链接下划线偏移，避免与文字重叠。
 - 动效：页面没有入场动画，也没有 `@keyframes`；`prefers-reduced-motion: reduce` 时把过渡/动画时长压到 0.001ms 并关闭平滑滚动。
-- 对比度（headless 浏览器实测前景/背景亮度比）：浅色最低 5.33（表格表头、chip、口径条），深色最低 6.74，打印（浅色）最低 5.33，全部高于 AA 4.5。
-- 打印：使用浅色真实色板、展开折叠块、保留水印（降低不透明度）。
+- 对比度（headless 浏览器实测前景/背景亮度比）：浅色最低 5.33（表格表头、chip），深色最低 6.74，打印（浅色）最低 5.33，全部高于 AA 4.5。
+- 打印：使用浅色真实色板、展开折叠块。
 
 ---
 
@@ -309,8 +323,8 @@ python "$env:TEMP\inject_preview.py"
 ## 10. 自检方法（前端自查用，不属于后端测试）
 
 1. **静态检查**：占位符出现次数为 1；无 `innerHTML` 等危险 API；HTML 标签配平；`node --check` 校验内联脚本语法；
-   11 个 `<details>`、9 个带 `open`；阅读口径无 `open`；JS 中只有 3 处 `.open` 赋值且都在 hash/打印处理里；
-   无 `@keyframes` / `animation` / `transition` 声明。
+   11 个 `<details>`、9 个带 `open`；统计口径无 `open`；JS 中只有 3 处 `.open` 赋值且都在 hash/打印处理里；
+   无 `@keyframes` / `animation` / `transition` 声明；模板内不含 `sticky-bar` / `data-watermark` / `固定口径说明` / `footer-note`。
 2. **渲染检查**（headless Edge）：
 
    ```powershell
@@ -323,19 +337,23 @@ python "$env:TEMP\inject_preview.py"
 3. **色板检查**：在浅色与深色两种模式下读取 45 个元素的**计算色值**（页面底色、卡片、表头、状态条、徽章、四根柱、图例、分布条、页脚、链接……），
    逐个与第 4 节的 ProofMesh 色值比对，要求完全相等；同时确认模板内没有 `rgb()` / `rgba()` / `hsl()` 与色板外色值。
 4. **折叠契约检查**：
-   - 初始状态：阅读口径关闭、9 个主区块打开、趋势数据表关闭；
+   - 初始状态：统计口径关闭、9 个主区块打开、趋势数据表关闭；
    - 关闭任一区块不影响其他 details；
    - **外层 section 锚点回归**：先把 `#details-quality` / `#details-ai` 真正关闭（并断言已关闭），再设 `location.hash = '#sec-quality'` / `'#sec-ai'` 并派发 `hashchange`，断言对应 details 被展开；
    - details 自身锚点 `#details-refs` 与嵌套 `#trend-table`（先关闭整条链再导航）同样断言展开；
    - summary 可聚焦（`tabIndex >= 0` 且 `focus()` 生效）；
-   - `beforeprint` 后全部展开，`afterprint` 后状态与打印前逐项一致，阅读口径回到关闭；
+   - `beforeprint` 后全部展开，`afterprint` 后状态与打印前逐项一致，统计口径回到关闭；
    - **无 JS 变体**（剥离渲染脚本）下 11 个 details 仍存在、9 个 open、点击 summary 仍能原生切换。
 
    > 回归测试必须先关闭目标再导航，否则断言会被「默认本来就是 open」掩盖；已用「还原修复」的方式验证该测试确实能捕获该缺陷。
-5. **布局检查**：在多个宽度（1440 / 1100 / 820 / 390，iframe 内 320）注入探针，断言
+5. **界面精简检查**：
+   - `complete` / `ok` 状态：页面**没有**状态条（`#status-ribbon` 保持 `hidden`）、没有水印、没有常驻警告条、没有「固定口径说明」卡、没有页脚技术说明、页头没有「分页完整」徽章；
+   - 去掉脚本源码与 `quality-notes` 卡（后端数据）后，UI 文案中不含「不是结论 / 不等于积压 / 仅作提示 / 不代表 / 请勿 / 未验证其内容 / 不确认成果」等防御话术；
+   - `demo` / `provisional` / `incomplete` 仍显示徽章与一条短状态条。
+6. **布局检查**：在多个宽度（1440 / 1100 / 820 / 390，iframe 内 320）注入探针，断言
    `documentElement.scrollWidth <= clientWidth`（无整页横向溢出）、无元素越界、无内容被裁切、
-   窄屏表格切换为堆叠卡片、打印模拟下导航与口径条隐藏、SVG 文本标签无重叠。
-6. **边界数据**：全空数组、AI disabled、无趋势、长标题 / 长任务 ID / 长摘要、`0` 与 `null`、
+   窄屏表格切换为堆叠卡片、打印模拟下导航隐藏、SVG 文本标签无重叠。
+7. **边界数据**：全空数组、AI disabled、无趋势、长标题 / 长任务 ID / 长摘要、`0` 与 `null`、
    未知状态、缺失整个区块、恶意 URL（`javascript:` / `data:` / `ftp:`）——全部应正常渲染且无异常。
 
 已知的自检限制：headless 浏览器窗口宽度有下限（约 490px），真正的 320px 需要用 iframe 承载页面后测量；
@@ -348,5 +366,5 @@ python "$env:TEMP\inject_preview.py"
 - 新增区块时：同步更新 `TEMPLATE.md` 的字段映射表与折叠契约表，并在 `web/preview.html` 上重新跑一遍自检。
 - 不要在模板里引入外部资源或图表库；趋势图保持原生 SVG。
 - 表格顺序一律保留后端给出的顺序，前端不做排序或二次筛选，避免与后端口径不一致。
-- 修改状态文案时，同时更新「状态、徽章与水印」表格。
+- 修改状态文案时，同时更新「状态与徽章」表格。
 - 新增颜色时只能引用第 4 节的 ProofMesh 色板 token；如需新色，先更新色板来源再同步本文件。

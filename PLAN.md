@@ -22,7 +22,7 @@
 python goldbach_daily.py backfill --repo CGandGameEngineLearner/goldbach-proofs --db var/analytics.sqlite3
 python goldbach_daily.py daily --repo CGandGameEngineLearner/goldbach-proofs --date 2026-12-08 --timezone Asia/Shanghai --db var/analytics.sqlite3 --template web/report.template.html --output data
 python goldbach_daily.py report --date 2026-12-08 --timezone Asia/Shanghai --db var/analytics.sqlite3 --template web/report.template.html --output data
-python goldbach_daily.py demo --sample examples/report.sample.json --template web/report.template.html --output examples
+python goldbach_daily.py demo
 ```
 
 实现要求：

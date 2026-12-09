@@ -2,11 +2,11 @@
 
 ## 契约与样例
 
-- [ ] `report.sample.json` 可解析，且 `report.status=demo`。
+- [ ] `report.sample.json` 可解析，且 `report.status=complete`、`ai.status=cached`。
 - [ ] AI：`eligible = reviewed + pending + failed`，`withheld_sensitive` 独立。
 - [ ] 任务关联：唯一 / 多 / 无 / 畸形标题 ID 桶之和等于活跃线程数。
 - [ ] open Issue 年龄各桶之和等于当前开放库存。
-- [ ] 所有示例链接使用 `example.invalid`，不会被误认为真实主站结果。
+- [ ] 示例链接采用主站 URL 形式和未占用的 900000+ 号码，不指向真实讨论。
 
 ## 后端离线测试
 
@@ -24,7 +24,7 @@
 ## 前端检查
 
 - [ ] 无网络时直接打开 HTML，所有样式、图表和交互仍可用。
-- [ ] demo 水印和“活动 ≠ 研究进展 / AI 仅辅助”清晰可见。
+- [ ] 正式样例无示例水印、常驻警告或重复防御说明；折叠的统计口径仅有三句定义。
 - [ ] 7 日趋势、任务表、两个队列、活跃讨论、AI、长线程和数据质量均显示。
 - [ ] 空数组、0、AI disabled、长标题、长任务 ID 和超宽表格不破坏布局。
 - [ ] 动态内容不使用不安全的 `innerHTML`，外链带 `noopener noreferrer`。

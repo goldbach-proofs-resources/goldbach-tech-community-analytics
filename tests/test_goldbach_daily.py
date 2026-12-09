@@ -631,6 +631,112 @@ class TestAI(BackendTestCase):
 
 
 class TestRenderingAndIdempotence(BackendTestCase):
+    def test_default_demo_builds_production_fixture_and_conserves_counts(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            template = root / "template.html"
+            template.write_text(
+                '<script id="report-data" type="application/json">__REPORT_DATA_JSON__</script>',
+                encoding="utf-8",
+            )
+            output = root / "out"
+            command = ["demo", "--template", str(template), "--output", str(output)]
+            with mock.patch.object(g, "DeepSeekClient", side_effect=AssertionError("no AI")), mock.patch.object(
+                g, "GitHubClient", side_effect=AssertionError("no network")
+            ):
+                self.assertEqual(g.main(command), 0)
+                sample_path = output / "report.sample.json"
+                html_path = output / "daily-report.html"
+                first_json = sample_path.read_bytes()
+                first_html = html_path.read_bytes()
+                report = json.loads(first_json)
+
+                self.assertEqual(report["report"]["status"], "complete")
+                self.assertEqual(report["report"]["title"], "Goldbach 社区活动日报")
+                self.assertEqual(report["ai"]["status"], "cached")
+                self.assertEqual(report["quality"]["source_coverage"], {"issues": 1.0, "discussions": 1.0})
+                self.assertTrue(report["quality"]["pagination_complete"])
+                self.assertEqual(report["quality"]["notes"], [])
+                self.assertEqual(len(report["quality"]["source_content_hash"]), 64)
+                self.assertEqual(report["queues"]["as_of"], g.FIXTURE_FINISHED)
+                self.assertEqual(report["long_thread_digest"], {"items": []})
+                self.assertEqual(len(report["trend"]), 7)
+                self.assertTrue(report["references"])
+                self.assertTrue(all("mentioned_task_ids" in task for task in report["tasks"]))
+
+                encoded = json.dumps(report, ensure_ascii=False).lower()
+                self.assertNotIn("demo", encoded)
+                self.assertNotIn("example.invalid", encoded)
+                self.assertNotIn("示例", report["report"]["title"])
+                for item in report["ai"]["items"]:
+                    self.assertNotIn("demo", json.dumps(item, ensure_ascii=False).lower())
+                    self.assertNotIn("示例", item["summary_zh"])
+
+                attribution = report["task_attribution"]
+                self.assertEqual(
+                    sum(
+                        attribution[key]
+                        for key in (
+                            "unique_title_id",
+                            "multiple_title_ids",
+                            "no_title_id",
+                            "malformed_title_id",
+                        )
+                    ),
+                    report["activity"]["active_threads"],
+                )
+                age = report["queues"]["open_issue_age"]
+                self.assertEqual(
+                    sum(age[key] for key in ("0_7_days", "8_30_days", "31_90_days", "over_90_days")),
+                    age["total"],
+                )
+                ai = report["ai"]
+                self.assertEqual(ai["eligible"], ai["reviewed"] + ai["pending"] + ai["failed"])
+                self.assertEqual(ai["coverage"], round(ai["reviewed"] / ai["eligible"], 4))
+                self.assertEqual(len(ai["items"]), ai["reviewed"])
+                self.assertEqual(
+                    report["trend"][-1]["comments_new"],
+                    report["activity"]["issue_comments_new"]
+                    + report["activity"]["discussion_top_level_comments_new"],
+                )
+
+                markdown = (output / "daily-report.md").read_text(encoding="utf-8")
+                self.assertNotIn("活动量不代表研究进展", markdown)
+                self.assertTrue(markdown.endswith("\n"))
+                self.assertFalse(markdown.endswith("\n\n"))
+                self.assertEqual(len(markdown) - len(markdown.rstrip("\n")), 1)
+                self.assertEqual(len((output / "daily.csv").read_text(encoding="utf-8").splitlines()), 8)
+                self.assertNotIn(g.PLACEHOLDER, html_path.read_text(encoding="utf-8"))
+
+                self.assertEqual(g.main(command), 0)
+                self.assertEqual(sample_path.read_bytes(), first_json)
+                self.assertEqual(html_path.read_bytes(), first_html)
+
+    def test_offline_fixture_uses_persist_report_and_is_idempotent(self):
+        g.populate_offline_fixture(self.db)
+        with mock.patch.object(g, "DeepSeekClient", side_effect=AssertionError("no AI")), mock.patch.object(
+            g, "persist_report", wraps=g.persist_report
+        ) as persist:
+            first = g.create_offline_fixture_report(self.db)
+            second = g.create_offline_fixture_report(self.db)
+        self.assertEqual(first, second)
+        self.assertEqual(persist.call_count, 2)
+        self.assertEqual(first["report"]["report_version"], 1)
+        self.assertEqual(
+            self.db.conn.execute("SELECT COUNT(*) FROM report_revisions").fetchone()[0], 1
+        )
+        self.assertEqual(self.db.conn.execute("SELECT COUNT(*) FROM ai_results").fetchone()[0], 6)
+        self.assertEqual(
+            self.db.conn.execute("SELECT COUNT(*) FROM collection_runs WHERE status='complete'").fetchone()[0],
+            1,
+        )
+        self.assertEqual(
+            self.db.conn.execute(
+                "SELECT COUNT(*) FROM source_state WHERE pagination_complete=1 AND coverage=1.0"
+            ).fetchone()[0],
+            2,
+        )
+
     def test_script_injection_is_escaped_and_placeholder_is_unique(self):
         report = {"value": "</script><script>alert('&')</script>\u2028\u2029"}
         with tempfile.TemporaryDirectory() as temporary:
@@ -678,13 +784,36 @@ class TestRenderingAndIdempotence(BackendTestCase):
             self.assertEqual(rows[DAY]["issues_new"], "1")
             self.assertFalse(list((root / "out").glob("*.tmp")))
 
-            sample = Path(g.__file__).resolve().parent / "examples" / "report.sample.json"
-            self.assertEqual(
-                g.main(["demo", "--sample", str(sample), "--template", str(template), "--output", str(root / "demo")]),
-                0,
+            legacy = root / "legacy.json"
+            legacy.write_text(
+                json.dumps({"report": {"title": "Legacy render"}, "value": "</script>"}),
+                encoding="utf-8",
             )
-            demo_html = (root / "demo" / "daily-report.html").read_text(encoding="utf-8")
-            self.assertIn("Goldbach 社区活动日报（示例）", demo_html)
+            legacy_output = root / "legacy-out"
+            legacy_output.mkdir()
+            contract = legacy_output / "report.sample.json"
+            contract.write_text("do not overwrite", encoding="utf-8")
+            with mock.patch.object(
+                g, "populate_offline_fixture", side_effect=AssertionError("fixture must not run")
+            ):
+                self.assertEqual(
+                    g.main(
+                        [
+                            "demo",
+                            "--sample",
+                            str(legacy),
+                            "--template",
+                            str(template),
+                            "--output",
+                            str(legacy_output),
+                        ]
+                    ),
+                    0,
+                )
+            legacy_html = (legacy_output / "daily-report.html").read_text(encoding="utf-8")
+            self.assertIn("Legacy render", legacy_html)
+            self.assertIn("\\u003c/script\\u003e", legacy_html)
+            self.assertEqual(contract.read_text(encoding="utf-8"), "do not overwrite")
             self.assertIn("\\u003c", g.safe_report_json({"x": "</script>"}))
 
     def test_late_body_revision_bumps_version_without_new_activity(self):

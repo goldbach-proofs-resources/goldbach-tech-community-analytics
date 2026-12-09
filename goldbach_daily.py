@@ -1032,18 +1032,16 @@ class ReportBuilder:
             bool(states.get(source, {}).get("pagination_complete", 0))
             for source in ("issues", "discussions")
         )
-        notes = [
-            "活动量不代表研究进展；标题任务关联未与任务目录核验。",
-            "MVP 不采集 Issue Events，不输出 resolved/closed 趋势。",
-            "采集使用全量对账；Discussions、顶层评论和每个父评论的 replies 独立分页。",
-            "AI 仅辅助阅读，默认禁用；无 key 时不发送内容。",
-            "生产 MVP 不用规则伪造长线程阻塞或开放问题，long_thread_digest.items 默认空数组。",
-        ]
+        notes = []
         for source, state in states.items():
             if state.get("error"):
                 notes.append(f"{source} 最近采集不完整：{state['error']}")
         if not latest:
             notes.append("数据库没有采集运行记录；当前报告仅反映已有本地节点。")
+        elif latest["status"] != "complete" and not notes:
+            notes.append("最近采集运行未完整完成；报告可能不完整。")
+        elif not pagination_complete and not notes:
+            notes.append("至少一个数据源的分页状态不完整。")
 
         # A stable source fingerprint makes late body edits/deletions explicit
         # report revisions even when activity counts stay unchanged.  Collection
@@ -1735,8 +1733,6 @@ def report_markdown(report: Mapping[str, Any]) -> str:
         "",
         f"**{meta['date']} · {_markdown_text(meta['timezone'])} · {_markdown_text(meta['status'])} · v{meta['report_version']}**",
         "",
-        "> 活动量不代表研究进展；标题任务关联未验证；AI 仅辅助阅读。",
-        "",
         "## 活动事实",
         "",
         "| 指标 | 数量 |",
@@ -1791,7 +1787,7 @@ def report_markdown(report: Mapping[str, Any]) -> str:
         ]
     )
     lines.extend(f"- {_markdown_text(note)}" for note in report["quality"]["notes"])
-    return "\n".join(lines) + "\n"
+    return "\n".join(lines).rstrip("\n") + "\n"
 
 
 def report_csv(report: Mapping[str, Any]) -> str:
@@ -1874,6 +1870,294 @@ def create_report(
     return persist_report(db, report)
 
 
+FIXTURE_DAY = "2026-12-08"
+FIXTURE_TIMEZONE = "Asia/Shanghai"
+FIXTURE_RUN = "offline-full-20261208"
+FIXTURE_STARTED = "2026-12-08T16:15:00Z"
+FIXTURE_FINISHED = "2026-12-08T16:19:30Z"
+FIXTURE_GENERATED = datetime(2026, 12, 8, 16, 20, tzinfo=UTC)
+
+
+def populate_offline_fixture(db: Database) -> None:
+    """Populate a reproducible SQLite data set without any network client."""
+    repo = DEFAULT_REPO
+    web_root = f"https://github.com/{repo}"
+    api_root = f"https://api.github.com/repos/{repo}"
+    db.start_run(repo, FIXTURE_RUN, FIXTURE_STARTED)
+
+    def thread(
+        source: str,
+        number: int,
+        title: str,
+        created_at: str,
+        author: str,
+        body: str = "",
+        state: str = "open",
+        closed_at: str | None = None,
+        category: str | None = None,
+    ) -> None:
+        node_id = f"{'I' if source == 'issue' else 'D'}_{number}"
+        db.upsert_thread(
+            repo,
+            source,
+            {
+                "node_id": node_id,
+                "number": number,
+                "title": title,
+                "body": body,
+                "author": author,
+                "created_at": created_at,
+                "updated_at": created_at,
+                "state": state,
+                "closed_at": closed_at,
+                "url": f"{web_root}/{'issues' if source == 'issue' else 'discussions'}/{number}",
+                "native_category": category,
+                "issue_url": f"{api_root}/issues/{number}" if source == "issue" else None,
+            },
+            FIXTURE_RUN,
+        )
+
+    def comment(
+        source: str,
+        thread_number: int,
+        node_number: int,
+        created_at: str,
+        author: str,
+        body: str,
+        parent_node_id: str | None = None,
+    ) -> None:
+        thread_id = f"{'I' if source == 'issue' else 'D'}_{thread_number}"
+        kind = (
+            "issue_comment"
+            if source == "issue"
+            else "discussion_reply"
+            if parent_node_id
+            else "discussion_comment"
+        )
+        db.upsert_comment(
+            repo,
+            source,
+            {
+                "node_id": f"{'IC' if source == 'issue' else 'DR' if parent_node_id else 'DC'}_{node_number}",
+                "thread_node_id": thread_id,
+                "parent_node_id": parent_node_id,
+                "kind": kind,
+                "body": body,
+                "author": author,
+                "created_at": created_at,
+                "updated_at": created_at,
+                "url": (
+                    f"{web_root}/{'issues' if source == 'issue' else 'discussions'}/{thread_number}"
+                    f"#{'issuecomment' if source == 'issue' else 'discussioncomment'}-{node_number}"
+                ),
+                "issue_url": f"{api_root}/issues/{thread_number}" if source == "issue" else None,
+            },
+            FIXTURE_RUN,
+        )
+
+    thread(
+        "issue",
+        900001,
+        "L-goldbach-community-proof-900001 区间估计讨论",
+        "2026-12-08T02:00:00Z",
+        "alice",
+        "梳理区间条件，关联 L-goldbach-community-literature-900003。",
+    )
+    thread(
+        "issue",
+        900002,
+        "L-goldbach-community-lean-900002 归约条件核对",
+        "2026-12-07T02:00:00Z",
+        "bob",
+    )
+    thread(
+        "issue",
+        900003,
+        "长期无新内容的区间问题复核",
+        "2026-09-01T00:00:00Z",
+        "carol",
+    )
+    thread(
+        "issue",
+        900004,
+        "历史讨论串的引用整理",
+        "2026-12-04T03:00:00Z",
+        "dave",
+        state="closed",
+        closed_at="2026-12-05T03:00:00Z",
+    )
+    thread(
+        "issue",
+        900005,
+        "L-goldbach--invalid 条件讨论",
+        "2026-12-08T08:00:00Z",
+        "frank",
+    )
+    thread(
+        "issue",
+        900006,
+        "未声明任务编号的资料核对",
+        "2026-12-08T09:00:00Z",
+        "grace",
+    )
+    thread(
+        "discussion",
+        900101,
+        "L-goldbach-community-proof-900001 归约路线比较",
+        "2026-12-08T04:00:00Z",
+        "carol",
+        "比较两条归约路线。",
+        category="General",
+    )
+    thread(
+        "discussion",
+        900102,
+        "L-goldbach-community-proof-900001 与 L-goldbach-community-lean-900002",
+        "2026-12-06T04:00:00Z",
+        "dave",
+        category="Ideas",
+    )
+    thread(
+        "discussion",
+        900103,
+        "早期文献线索整理",
+        "2026-12-02T04:00:00Z",
+        "erin",
+        category="General",
+    )
+
+    comment(
+        "issue",
+        900001,
+        900301,
+        "2026-12-08T03:00:00Z",
+        "bob",
+        f"公开拉取请求 {web_root}/pull/900201",
+    )
+    comment("issue", 900002, 900302, "2026-12-08T10:00:00Z", "bob", "补充作者自己的核对记录。")
+    comment(
+        "discussion",
+        900101,
+        900401,
+        "2026-12-08T05:00:00Z",
+        "bob",
+        "有限区间估计仍需核对输入。",
+    )
+    comment(
+        "discussion",
+        900101,
+        900402,
+        "2026-12-08T06:00:00Z",
+        "dave",
+        f"相关讨论 {web_root}/discussions/900103",
+    )
+    comment(
+        "discussion",
+        900101,
+        900501,
+        "2026-12-08T07:00:00Z",
+        "alice",
+        "回复：需要区分端点情形。",
+        parent_node_id="DC_900401",
+    )
+    comment(
+        "discussion",
+        900102,
+        900403,
+        "2026-12-08T08:00:00Z",
+        "alice",
+        "提及 L-goldbach-community-literature-900003。",
+    )
+
+    db.finish_run(FIXTURE_RUN, FIXTURE_FINISHED, [])
+    for source in ("issues", "discussions"):
+        db.set_source_state(
+            repo,
+            source,
+            FIXTURE_RUN,
+            1.0,
+            True,
+            None,
+            FIXTURE_STARTED,
+            FIXTURE_FINISHED,
+        )
+
+
+def create_offline_fixture_report(db: Database) -> dict[str, Any]:
+    """Seed real AI cache rows, then use the normal build/restore/persist path."""
+    builder = ReportBuilder(db, DEFAULT_REPO, FIXTURE_DAY, FIXTURE_TIMEZONE)
+    builder.build(FIXTURE_GENERATED)
+    processor = AIProcessor(db, DEFAULT_REPO, FIXTURE_DAY)
+    statuses = {
+        "I_900001": "reviewed",
+        "I_900002": "pending",
+        "I_900005": "failed",
+        "I_900006": "withheld_sensitive",
+        "D_900101": "reviewed",
+        "D_900102": "pending",
+    }
+    errors = {
+        "pending": "daily AI budget exhausted",
+        "failed": "response validation failed",
+        "withheld_sensitive": "suspected secret; not sent",
+    }
+    for candidate in builder.ai_candidates:
+        status = statuses[candidate["thread_node_id"]]
+        payload = None
+        if status == "reviewed":
+            allowed = {candidate["thread_node_id"], *[n["node_id"] for n in candidate["content"]]}
+            clean = validate_ai_payload(
+                {
+                    "auxiliary_topic": "命题条件与资料"
+                    if candidate["source"] == "issue"
+                    else "归约路线与有限区间估计",
+                    "summary_zh": "作者补充了区间条件和相关链接，内容可按原始节点核对。"
+                    if candidate["source"] == "issue"
+                    else "讨论比较归约路线，并提到有限区间估计及端点情形。",
+                    "risk_flags": [],
+                    "source_node_ids": sorted(allowed)[:2],
+                },
+                allowed,
+            )
+            payload = {
+                "source": candidate["source"],
+                "number": candidate["number"],
+                "url": candidate["url"],
+                **clean,
+            }
+        processor._save(
+            candidate,
+            ai_content_hash(candidate),
+            status,
+            payload=payload,
+            error=errors.get(status),
+        )
+    return create_report(
+        db,
+        DEFAULT_REPO,
+        FIXTURE_DAY,
+        FIXTURE_TIMEZONE,
+        ai_enabled=False,
+        generated_at=FIXTURE_GENERATED,
+    )
+
+
+def write_offline_fixture_outputs(
+    report: Mapping[str, Any], template_path: str | os.PathLike[str], output_dir: str | os.PathLike[str]
+) -> list[Path]:
+    """Write the public contract and report from the same generated object."""
+    output = Path(output_dir)
+    destinations = [
+        (output / "daily-report.html", render_report_html(report, template_path)),
+        (output / "report.sample.json", json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False) + "\n"),
+        (output / "daily-report.md", report_markdown(report)),
+        (output / "daily.csv", report_csv(report)),
+    ]
+    for path, content in destinations:
+        atomic_write_text(path, content)
+    return [path for path, _ in destinations]
+
+
 def _add_common_collection_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--db", default="var/analytics.sqlite3")
     parser.add_argument("--timeout", type=float, default=30.0)
@@ -1911,8 +2195,11 @@ def build_parser() -> argparse.ArgumentParser:
     report.add_argument("--ai-model", default=os.environ.get("DEEPSEEK_MODEL", DEFAULT_MODEL))
     report.add_argument("--ai-prompt-version", default=DEFAULT_PROMPT_VERSION)
 
-    demo = sub.add_parser("demo", help="render the fictional sample without network or SQLite")
-    demo.add_argument("--sample", default="examples/report.sample.json")
+    demo = sub.add_parser("demo", help="build an offline SQLite-backed production-path report")
+    demo.add_argument(
+        "--sample",
+        help="legacy mode: render an existing JSON instead of building the offline fixture",
+    )
     demo.add_argument("--template", default="web/report.template.html")
     demo.add_argument("--output", default="examples")
     return parser
@@ -1922,12 +2209,22 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         if args.command == "demo":
-            with open(args.sample, "r", encoding="utf-8") as handle:
-                report = json.load(handle)
-            html = render_report_html(report, args.template)
-            destination = Path(args.output) / "daily-report.html"
-            atomic_write_text(destination, html)
-            print(destination)
+            if args.sample is not None:
+                # Legacy compatibility: render only the supplied JSON and never
+                # overwrite the public contract fixture in the output directory.
+                with open(args.sample, "r", encoding="utf-8") as handle:
+                    report = json.load(handle)
+                html = render_report_html(report, args.template)
+                destination = Path(args.output) / "daily-report.html"
+                atomic_write_text(destination, html)
+                print(destination)
+                return 0
+            with Database(":memory:") as db:
+                populate_offline_fixture(db)
+                report = create_offline_fixture_report(db)
+            paths = write_offline_fixture_outputs(report, args.template, args.output)
+            for path in paths:
+                print(path)
             return 0
         if hasattr(args, "timeout"):
             if args.timeout <= 0 or args.max_retries < 0:

@@ -195,33 +195,7 @@ summary:focus-visible,
 .missing-text { color: var(--text-3); }
 
 /* =========================================================
-   3. 状态水印（demo / provisional / incomplete）
-   ========================================================= */
-body[data-watermark]::before {
-  content: attr(data-watermark);
-  position: fixed;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: clamp(52px, 14vw, 180px);
-  font-weight: 800;
-  letter-spacing: .06em;
-  white-space: nowrap;
-  color: var(--text);
-  opacity: .06;
-  transform: rotate(-18deg);
-  pointer-events: none;
-  user-select: none;
-  overflow: hidden;
-  z-index: 0;
-}
-body.tone-demo[data-watermark]::before { color: var(--demo); }
-body.tone-warn[data-watermark]::before { color: var(--warn); }
-body.tone-danger[data-watermark]::before { color: var(--danger); }
-
-/* =========================================================
-   4. 状态条、页头、徽章
+   3. 状态条、页头、徽章
    ========================================================= */
 .status-ribbon {
   font-size: .84rem;
@@ -341,7 +315,6 @@ h1 {
 .caveat-summary::-webkit-details-marker,
 .section-summary::-webkit-details-marker { display: none; }
 .caveat-heading { font-size: .92rem; color: var(--text); }
-.caveat-summary-hint { font-size: .8rem; color: var(--text-3); }
 .caveat-panel[open] > .caveat-summary { margin-bottom: 10px; }
 .caveat-list {
   list-style: none;
@@ -350,7 +323,6 @@ h1 {
   gap: 8px 18px;
 }
 .caveat-list li { font-size: .84rem; color: var(--text-2); }
-.caveat-list strong { display: block; color: var(--text); font-size: .88rem; }
 
 .toc { margin-top: 16px; }
 .toc-list {
@@ -372,47 +344,9 @@ h1 {
 .toc-list a:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
 
 /* =========================================================
-   5. 常驻口径条（滚动时持续可见）
+   4. 区块与卡片
    ========================================================= */
-.sticky-bar {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  margin-top: 18px;
-  background: var(--bg-elev);
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  box-shadow: var(--shadow);
-}
-.sticky-inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 14px;
-  padding-top: 8px;
-  padding-bottom: 8px;
-}
-.sticky-caveats {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.sticky-caveats li {
-  font-size: .78rem;
-  color: var(--text-2);
-  background: var(--bg-subtle);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 1px 10px;
-  white-space: nowrap;
-}
-.caveat-compact { display: none; font-size: .78rem; color: var(--text-2); }
-
-/* =========================================================
-   6. 区块与卡片
-   ========================================================= */
-.section { margin-top: 30px; scroll-margin-top: 76px; }
+.section { margin-top: 30px; scroll-margin-top: 16px; }
 .section-details { display: block; }
 .section-summary { padding: 2px 0 10px; }
 .section-summary h2 { font-size: 1.08rem; display: flex; align-items: baseline; gap: 10px; }
@@ -776,10 +710,6 @@ h1 {
   background: var(--border-strong);
 }
 
-.definition-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
-.definition-list li { font-size: .84rem; color: var(--text-2); overflow-wrap: anywhere; }
-.definition-list strong { color: var(--text); }
-
 /* 折叠块 */
 .disclosure {
   margin-top: 12px;
@@ -810,7 +740,6 @@ h1 {
   padding: 18px 0 28px;
 }
 .footer-line { font-size: .82rem; color: var(--command-ink); overflow-wrap: anywhere; }
-.footer-note { margin-top: 6px; font-size: .76rem; color: var(--command-ink); }
 
 .notice-wrap { padding: 56px 20px 64px; }
 .notice-card { max-width: 760px; margin: 0 auto; padding: 26px 28px; }
@@ -849,9 +778,6 @@ html.is-unfilled .page-shell { display: none; }
 
 @media (max-width: 720px) {
   .container { padding: 0 14px; }
-  .sticky-caveats { display: none; }
-  .caveat-compact { display: block; }
-  .section { scroll-margin-top: 96px; }
 
   /* 表格改为卡片式堆叠 */
   .table-wrap { border: 0; background: transparent; box-shadow: none; overflow-x: visible; }
@@ -974,7 +900,6 @@ html.is-unfilled .page-shell { display: none; }
   body { font-size: 10pt; line-height: 1.45; }
 
   .skip-link,
-  .sticky-bar,
   .toc,
   .no-print { display: none !important; }
 
@@ -1005,8 +930,6 @@ html.is-unfilled .page-shell { display: none; }
     word-break: break-all;
   }
 
-  body[data-watermark]::before { opacity: .05; }
-
   /* 打印时页脚回到浅色，避免整块深色底色耗墨 */
   .page-footer {
     margin-top: 20px;
@@ -1014,8 +937,7 @@ html.is-unfilled .page-shell { display: none; }
     color: var(--ink);
     border-top: 1px solid var(--line);
   }
-  .footer-line,
-  .footer-note { color: var(--ink); }
+  .footer-line { color: var(--ink); }
 }
 </style>
 </head>
@@ -1042,22 +964,12 @@ html.is-unfilled .page-shell { display: none; }
 
       <details class="caveat-panel" id="caveat-details">
         <summary class="caveat-summary">
-          <h2 class="caveat-heading" id="caveat-heading">阅读口径（始终适用）</h2>
-          <span class="caveat-summary-hint">活动 ≠ 研究进展 · 声明任务关联未验证 · AI 仅辅助（展开查看说明）</span>
+          <h2 class="caveat-heading" id="caveat-heading">统计口径</h2>
         </summary>
         <ul class="caveat-list">
-          <li>
-            <strong>活动 ≠ 研究进展</strong>
-            <span>评论、线程与账号计数只说明当日有人发言，不代表数学或工程结论。</span>
-          </li>
-          <li>
-            <strong>声明任务关联未验证</strong>
-            <span>标题中的任务 ID 只是声明，未与任务目录核验。</span>
-          </li>
-          <li>
-            <strong>AI 仅辅助</strong>
-            <span>AI 只给辅助主题、短摘要、风险候选与来源节点，不确认成果、缺陷或任务状态。</span>
-          </li>
+          <li>活动不等于研究进展。</li>
+          <li>标题任务关联未经任务目录核验。</li>
+          <li>AI 内容仅作辅助。</li>
         </ul>
       </details>
 
@@ -1077,25 +989,13 @@ html.is-unfilled .page-shell { display: none; }
     </div>
   </header>
 
-  <div class="sticky-bar" id="sticky-bar" hidden>
-    <div class="container sticky-inner">
-      <span id="sticky-status"></span>
-      <ul class="sticky-caveats">
-        <li>活动 ≠ 研究进展</li>
-        <li>声明任务关联未验证</li>
-        <li>AI 仅辅助</li>
-      </ul>
-      <span class="caveat-compact">活动 ≠ 研究进展 · 声明关联未验证 · AI 仅辅助</span>
-    </div>
-  </div>
-
   <main class="container" id="main-content">
 
     <section class="section" id="sec-activity" aria-labelledby="h-activity">
       <details class="section-details" id="details-activity" open>
         <summary class="section-summary">
           <h2 id="h-activity"><span class="sec-index" aria-hidden="true">01</span>活动事实</h2>
-          <span class="section-note">按报告时区的自然日统计；数字 0 表示当日没有新增，不代表没有存量。</span>
+          <span class="section-note">按报告时区的自然日统计；0 表示当日无新增。</span>
         </summary>
         <div class="section-body">
           <div class="metric-grid" id="activity-cards"></div>
@@ -1107,7 +1007,7 @@ html.is-unfilled .page-shell { display: none; }
       <details class="section-details" id="details-trend" open>
         <summary class="section-summary">
           <h2 id="h-trend"><span class="sec-index" aria-hidden="true">02</span>近 7 日趋势</h2>
-          <span class="section-note">原生 SVG 绘制，不依赖图表库；数值同时提供数据表。</span>
+          <span class="section-note">近 7 日序列；同时提供数据表。</span>
         </summary>
         <div class="section-body">
           <p class="note-line" id="trend-note"></p>
@@ -1124,7 +1024,7 @@ html.is-unfilled .page-shell { display: none; }
       <details class="section-details" id="details-tasks" open>
         <summary class="section-summary">
           <h2 id="h-tasks"><span class="sec-index" aria-hidden="true">03</span>声明任务活动</h2>
-          <span class="section-note">按当前标题中的声明任务 ID 归集当日活跃线程；关联未与任务目录核验。</span>
+          <span class="section-note">按当前标题中的声明任务 ID 归集当日活跃线程。</span>
         </summary>
         <div class="section-body">
           <div class="stack">
@@ -1139,7 +1039,7 @@ html.is-unfilled .page-shell { display: none; }
       <details class="section-details" id="details-queues" open>
         <summary class="section-summary">
           <h2 id="h-queues"><span class="sec-index" aria-hidden="true">04</span>无响应 / 停滞队列</h2>
-          <span class="section-note">队列是提示，不是结论；open Issue 不等于积压。</span>
+          <span class="section-note">24 小时无非作者响应、open Issue 年龄分布与停滞候选。</span>
         </summary>
         <div class="section-body">
           <div class="stack">
@@ -1155,7 +1055,7 @@ html.is-unfilled .page-shell { display: none; }
       <details class="section-details" id="details-high" open>
         <summary class="section-summary">
           <h2 id="h-high"><span class="sec-index" aria-hidden="true">05</span>评论增量较高讨论</h2>
-          <span class="section-note">当日评论增量较高的线程；顺序与后端一致，未做二次排序。</span>
+          <span class="section-note">当日评论增量较高的线程；顺序与后端一致。</span>
         </summary>
         <div class="section-body">
           <div id="high-activity-table"></div>
@@ -1167,7 +1067,6 @@ html.is-unfilled .page-shell { display: none; }
       <details class="section-details" id="details-ai" open>
         <summary class="section-summary">
           <h2 id="h-ai"><span class="sec-index" aria-hidden="true">06</span>AI 辅助阅读</h2>
-          <span class="section-note">AI 输出仅用于辅助阅读，不确认成果、缺陷、主任务或任务状态。</span>
         </summary>
         <div class="section-body">
           <div class="stack">
@@ -1182,7 +1081,7 @@ html.is-unfilled .page-shell { display: none; }
       <details class="section-details" id="details-digest" open>
         <summary class="section-summary">
           <h2 id="h-digest"><span class="sec-index" aria-hidden="true">07</span>长线程摘要</h2>
-          <span class="section-note">可能阻塞与未决问题，均附来源节点 ID 与原文引用；属于辅助线索，不是结论。</span>
+          <span class="section-note">可能阻塞与未决问题，附来源节点 ID 与原文引用。</span>
         </summary>
         <div class="section-body">
           <div class="stack" id="digest-items"></div>
@@ -1194,7 +1093,7 @@ html.is-unfilled .page-shell { display: none; }
       <details class="section-details" id="details-refs" open>
         <summary class="section-summary">
           <h2 id="h-refs"><span class="sec-index" aria-hidden="true">08</span>引用与参考</h2>
-          <span class="section-note">后端给出的引用记录，关联到来源节点 ID；未验证其内容。</span>
+          <span class="section-note">后端给出的引用记录，关联到来源节点 ID。</span>
         </summary>
         <div class="section-body">
           <div class="card card-pad" id="references-list"></div>
@@ -1206,24 +1105,12 @@ html.is-unfilled .page-shell { display: none; }
       <details class="section-details" id="details-quality" open>
         <summary class="section-summary">
           <h2 id="h-quality"><span class="sec-index" aria-hidden="true">09</span>数据质量与口径</h2>
-          <span class="section-note">source_coverage 与 AI 覆盖率是两个独立指标，请勿混用。</span>
+          <span class="section-note">source_coverage 与 AI 覆盖率是两个独立指标。</span>
         </summary>
         <div class="section-body">
           <div class="split-grid">
             <div class="card card-pad" id="quality-coverage"></div>
             <div class="card card-pad" id="quality-notes"></div>
-          </div>
-          <div class="card card-pad" style="margin-top:12px;">
-            <h3 class="card-title">固定口径说明</h3>
-            <ul class="definition-list">
-              <li><strong>活动量不是研究进展。</strong>评论数、线程数与账号数只说明当日有人发言。</li>
-              <li><strong>标题任务 ID 是声明关联。</strong>未与任务目录核验；attribution_basis 为 current_title 时尤其如此。</li>
-              <li><strong>open Issue 不等于积压。</strong>无响应队列与年龄分布只是提示。</li>
-              <li><strong>AI 仅辅助。</strong>只输出辅助主题、短摘要、风险候选与来源节点 ID，不确认成果、缺陷、主任务或任务状态。</li>
-              <li><strong>时间口径。</strong>内部使用 UTC，按报告时区的半开自然日区间归集；编辑不增加活动。</li>
-              <li><strong>未采集 Issue Events。</strong>因此本报告不输出 resolved / closed 趋势。</li>
-              <li><strong>只读统计。</strong>本项目不在主站创建或修改任何内容。</li>
-            </ul>
           </div>
           <div class="card card-pad" style="margin-top:12px;" id="quality-meta"></div>
         </div>
@@ -1235,7 +1122,6 @@ html.is-unfilled .page-shell { display: none; }
   <footer class="page-footer">
     <div class="container">
       <p class="footer-line" id="footer-line"></p>
-      <p class="footer-note">本页为自包含单文件：不请求任何外部 CSS / JS / 字体 / 图片。动态文本一律通过 textContent 或安全的 DOM API 写入，外链统一使用 rel="noopener noreferrer"。</p>
     </div>
   </footer>
 
@@ -1278,25 +1164,23 @@ html.is-unfilled .page-shell { display: none; }
     demo: {
       tone: 'demo',
       label: '示例数据',
-      watermark: '示例数据',
-      ribbon: '示例数据：本页数字来自虚构样例，只用于验证日报模板，不代表主站真实统计。'
+      ribbon: '示例数据：数字来自样例，不代表真实统计。'
     },
     provisional: {
       tone: 'warn',
       label: '临时数据',
-      watermark: '临时数据',
-      ribbon: '临时数据：当前采集未能证明完整覆盖全部嵌套回复，数字可能在后续对账后修订。'
+      ribbon: '临时数据：数字可能在后续对账后修订。'
     },
     incomplete: {
       tone: 'danger',
       label: '数据不完整',
-      watermark: '数据不完整',
-      ribbon: '数据不完整：采集未能覆盖全部内容（分页中断、限流或错误），请勿据此下结论。'
+      ribbon: '数据不完整：采集未覆盖全部内容。'
     },
-    ok: { tone: 'ok', label: '正式数据', watermark: '', ribbon: '正式数据：采集与分页均已完成。' },
-    final: { tone: 'ok', label: '正式数据', watermark: '', ribbon: '正式数据：采集与分页均已完成。' },
-    complete: { tone: 'ok', label: '正式数据', watermark: '', ribbon: '正式数据：采集与分页均已完成。' },
-    production: { tone: 'ok', label: '正式数据', watermark: '', ribbon: '正式数据：采集与分页均已完成。' }
+    /* 正式数据不显示状态条，只保留徽章 */
+    ok: { tone: 'ok', label: '正式数据', ribbon: '' },
+    final: { tone: 'ok', label: '正式数据', ribbon: '' },
+    complete: { tone: 'ok', label: '正式数据', ribbon: '' },
+    production: { tone: 'ok', label: '正式数据', ribbon: '' }
   };
 
   var AI_STATUS = {
@@ -1307,12 +1191,15 @@ html.is-unfilled .page-shell { display: none; }
     enabled: { tone: 'ok', label: '已启用' },
     ok: { tone: 'ok', label: '已启用' },
     active: { tone: 'ok', label: '已启用' },
+    cached: { tone: 'ok', label: '缓存结果' },
     partial: { tone: 'warn', label: '部分完成' },
     error: { tone: 'danger', label: '出错' },
     failed: { tone: 'danger', label: '出错' }
   };
 
-  var SOURCE_LABEL = { issue: 'Issue', discussion: 'Discussion', pr: 'PR', publication: '出版物' };
+  var AI_OFF_STATUS = { disabled: true, off: true, none: true };
+
+  var SOURCE_LABEL = { issue: 'Issue', discussion: 'Discussion', pr: 'PR', publication: '出版物', other: '其他' };
 
   /* =======================================================
    * 基础工具
@@ -1535,8 +1422,11 @@ html.is-unfilled .page-shell { display: none; }
   function urlLabel(href, index) {
     try {
       var u = new URL(href);
-      var path = u.pathname.replace(/^\/+/, '');
-      if (path) return path.length > 56 ? path.slice(0, 55) + '…' : path;
+      var segs = u.pathname.split('/').filter(function (s) { return s !== ''; });
+      /* 生产环境的 GitHub 链接带 owner/repo 前缀，只展示最后两段更易读 */
+      if (segs.length >= 3) segs = segs.slice(-2);
+      var label = segs.join('/');
+      if (label) return label.length > 56 ? label.slice(0, 55) + '…' : label;
       if (u.hostname) return u.hostname;
     } catch (e) { /* 忽略 */ }
     return '链接 ' + (index + 1);
@@ -1876,17 +1766,9 @@ html.is-unfilled .page-shell { display: none; }
     var key = str(raw).trim().toLowerCase();
     if (STATUS[key]) return STATUS[key];
     if (!key) {
-      return {
-        tone: 'muted', label: '状态未提供', watermark: '',
-        ribbon: '后端未提供报告状态，请结合数据质量说明判断可用性。'
-      };
+      return { tone: 'muted', label: '状态未提供', ribbon: '' };
     }
-    return {
-      tone: 'muted',
-      label: '状态：' + str(raw),
-      watermark: '非正式数据',
-      ribbon: '后端给出的报告状态为“' + str(raw) + '”，模板未内置该状态，请以数据质量说明为准。'
-    };
+    return { tone: 'muted', label: '状态：' + str(raw), ribbon: '' };
   }
 
   function aiStatusInfo(raw) {
@@ -1905,19 +1787,19 @@ html.is-unfilled .page-shell { display: none; }
     byId('report-date-chip').textContent = str(report.date) || '未提供日期';
     byId('report-tz').textContent = '时区 ' + tz;
 
-    var ribbonText = status.ribbon;
-    if (quality.pagination_complete === false) {
-      ribbonText += ' 分页未完成（pagination_complete = false）。';
-    }
+    /* 状态条只在 demo / provisional / incomplete 时出现；正式数据不显示任何横幅 */
     var ribbon = byId('status-ribbon');
-    byId('status-ribbon-text').textContent = ribbonText;
-    ribbon.className = 'status-ribbon tone-' + status.tone;
-    ribbon.hidden = false;
+    if (status.ribbon) {
+      byId('status-ribbon-text').textContent = status.ribbon;
+      ribbon.className = 'status-ribbon tone-' + status.tone;
+      ribbon.hidden = false;
+    } else {
+      ribbon.hidden = true;
+    }
 
     var badges = byId('badge-row');
     badges.appendChild(badge(status.label, status.tone, 'status-badge'));
     if (quality.pagination_complete === false) badges.appendChild(badge('分页不完整', 'danger'));
-    else if (quality.pagination_complete === true) badges.appendChild(badge('分页完整', 'ok'));
     if (report.supersedes !== null && report.supersedes !== undefined && str(report.supersedes) !== '') {
       badges.appendChild(badge('修订版 · 替代 v' + str(report.supersedes), 'warn'));
     }
@@ -1943,10 +1825,6 @@ html.is-unfilled .page-shell { display: none; }
       (report.supersedes !== null && report.supersedes !== undefined && str(report.supersedes) !== '')
         ? '替代 v' + str(report.supersedes)
         : '无替代版本'));
-
-    var stickyStatus = byId('sticky-status');
-    stickyStatus.appendChild(badge(status.label, status.tone));
-    byId('sticky-bar').hidden = false;
   }
 
   function trendDelta(trend, reportDate) {
@@ -2166,8 +2044,7 @@ html.is-unfilled .page-shell { display: none; }
     host.appendChild(el('h3', { class: 'card-title', text: '标题任务 ID 分桶（当日活跃线程）' }));
     host.appendChild(el('p', {
       class: 'card-note',
-      text: '归属依据 attribution_basis：' + (str(attr.attribution_basis) || '未提供') +
-            '。声明关联未与任务目录核验。'
+      text: '归属依据 attribution_basis：' + (str(attr.attribution_basis) || '未提供')
     }));
     host.appendChild(segmentedBar(segs, { ariaLabel: '标题任务 ID 分桶', totalLabel: totalLabel }));
     if (str(attr.note)) {
@@ -2264,7 +2141,7 @@ html.is-unfilled .page-shell { display: none; }
       }));
       host1.appendChild(el('p', {
         class: 'note-line',
-        text: '队列含义：创建已满 24 小时、仍无非作者响应的线程；已等待为报告时点的小时数。仅作提示。'
+        text: '队列含义：创建已满 24 小时、仍无非作者响应的线程；已等待为报告时点的小时数。'
       }));
     }
 
@@ -2290,7 +2167,7 @@ html.is-unfilled .page-shell { display: none; }
       host2.appendChild(segmentedBar(segs, { ariaLabel: 'open Issue 年龄分布', totalLabel: label }));
       host2.appendChild(el('p', {
         class: 'note-line',
-        text: '年龄分布只描述存量 Issue 的时间跨度；open Issue 不等于积压，也不代表需要处理。'
+        text: '存量 open Issue 的时间跨度分布。'
       }));
     }
 
@@ -2321,10 +2198,6 @@ html.is-unfilled .page-shell { display: none; }
           { label: '声明任务 ID', cls: 'cell-id', cell: function (r) { return idCell(r.declared_task_id); } }
         ],
         rows: stale
-      }));
-      host3.appendChild(el('p', {
-        class: 'note-line',
-        text: '停滞候选只表示长期没有新内容，不表示问题失效或应当关闭。'
       }));
     }
   }
@@ -2439,13 +2312,14 @@ html.is-unfilled .page-shell { display: none; }
 
     host.appendChild(el('p', {
       class: 'note-line',
-      text: 'AI 仅辅助：输出只有辅助主题、短摘要、风险候选与来源节点 ID；不确认成果、缺陷、主任务或任务状态。'
+      text: '辅助阅读：以下内容由模型生成。'
     }));
 
-    if (info.tone === 'muted' && str(ai.status).toLowerCase() !== 'partial') {
+    /* 只有明确声明「未启用」时才提示；未知状态不能误报为未启用 */
+    if (AI_OFF_STATUS[str(ai.status).trim().toLowerCase()]) {
       host.appendChild(el('p', {
         class: 'note-line',
-        text: 'AI 辅助阅读当前未启用（未配置密钥或被显式关闭），本页不包含任何 AI 生成内容。'
+        text: 'AI 辅助阅读未启用，本页不含 AI 生成内容。'
       }));
     }
 
@@ -2638,10 +2512,8 @@ html.is-unfilled .page-shell { display: none; }
   function renderFooter(report, data, tz) {
     var parts = [];
     if (str(report.repo)) parts.push(str(report.repo));
-    if (str(report.date)) parts.push('报告日期 ' + str(report.date));
-    if (str(report.report_version)) parts.push('版本 v' + str(report.report_version));
-    if (str(report.generated_at)) parts.push('生成于 ' + fmtTime(report.generated_at, tz) + '（' + tz + '）');
     if (str(data.schema_version)) parts.push('schema ' + str(data.schema_version));
+    if (str(report.generated_at)) parts.push('生成于 ' + fmtTime(report.generated_at, tz) + '（' + tz + '）');
     byId('footer-line').textContent = parts.length ? parts.join(' · ') : '社区活动日报';
   }
 
@@ -2656,9 +2528,6 @@ html.is-unfilled .page-shell { display: none; }
     var trend = arr(data.trend);
     var tz = str(report.timezone) || 'UTC';
     var status = statusInfo(report.status);
-
-    if (status.watermark) document.body.setAttribute('data-watermark', status.watermark);
-    document.body.className = 'tone-' + status.tone;
 
     renderHeader(report, quality, ai, tz, status);
     renderActivity(activity, trend, report);

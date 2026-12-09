@@ -17,17 +17,14 @@
 只需要 Python 3.11+，无第三方 Python 依赖：
 
 ```powershell
-python goldbach_daily.py demo `
-  --sample examples/report.sample.json `
-  --template web/report.template.html `
-  --output examples
+python goldbach_daily.py demo
 ```
 
-然后直接打开 [`examples/daily-report.html`](examples/daily-report.html)。无需服务器或网络。
+然后直接打开 [`examples/daily-report.html`](examples/daily-report.html)。无需服务器或网络。命令还会生成 `report.sample.json`、`daily-report.md` 和 `daily.csv`。
 
 ![日报桌面预览](examples/frontend-preview.png)
 
-[`web/report.template.html`](web/report.template.html) 是未注入数据的模板；[`web/preview.html`](web/preview.html) 是前端自验预览；`examples/daily-report.html` 则由真实后端 `demo` 子命令生成。页面中的 `demo` 水印和示例提示用于防止把虚构数字当作主站统计。
+[`web/report.template.html`](web/report.template.html) 是未注入数据的模板；[`web/preview.html`](web/preview.html) 是前端自验预览；`examples/daily-report.html` 则由真实后端 `demo` 子命令生成。默认 `demo` 用本地 SQLite 夹具走完真实统计、持久化和 AI 缓存恢复路径，因此页面呈现与生产运行一致：状态为 `complete / cached`，没有示例水印或示例专用摘要。
 
 ## 日报包含什么
 
@@ -40,7 +37,7 @@ python goldbach_daily.py demo `
 7. **长线程摘要**：模板支持带引文的阻塞点 / 未决问题；生产 MVP 不用规则伪造，默认空数组；
 8. **数据质量**：来源覆盖率、分页完整性、采集区间、报告版本和修订关系。
 
-日报采用 [ProofMesh](https://proofmesh.goldbach.tech/) 的米白／墨绿／金色主题。9 个数据节均可独立折叠，顶部“阅读口径”默认折叠；页内导航会自动展开目标节，打印时全部展开并在打印后恢复原状态。
+日报采用 [ProofMesh](https://proofmesh.goldbach.tech/) 的米白／墨绿／金色主题。9 个数据节均可独立折叠，顶部“统计口径”默认折叠；页内导航会自动展开目标节，打印时全部展开并在打印后恢复原状态。
 
 详细口径见 [`docs/DATA_DEFINITIONS.md`](docs/DATA_DEFINITIONS.md)，验收清单见 [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md)。
 

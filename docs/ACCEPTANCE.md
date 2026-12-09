@@ -30,6 +30,15 @@
 - [ ] 动态内容不使用不安全的 `innerHTML`，外链带 `noopener noreferrer`。
 - [ ] 窄屏、键盘和打印样式可用；动画遵循 reduced-motion。
 
+## ProofMesh 主题与折叠
+
+- [ ] 浅色和深色计算色值与 ProofMesh 色板一致，不加载外部 CSS / 字体。
+- [ ] 阅读口径初始关闭；9 个数据节初始展开且可独立折叠；趋势数据表可单独折叠。
+- [ ] 无 JavaScript 时原生 details/summary 仍可折叠。
+- [ ] 导航到外层 `#sec-*` 和嵌套 `#trend-table` 都会展开对应 details 链。
+- [ ] beforeprint 展开全部，afterprint 精确恢复，阅读口径打印后仍关闭。
+- [ ] 折叠后的窄屏、深色和打印布局无横向溢出。
+
 ## 交付边界
 
 - [ ] 主站 checkout 无修改、无提交、无 PR。

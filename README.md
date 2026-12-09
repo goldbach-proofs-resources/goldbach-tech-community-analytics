@@ -40,6 +40,8 @@ python goldbach_daily.py demo `
 7. **长线程摘要**：模板支持带引文的阻塞点 / 未决问题；生产 MVP 不用规则伪造，默认空数组；
 8. **数据质量**：来源覆盖率、分页完整性、采集区间、报告版本和修订关系。
 
+日报采用 [ProofMesh](https://proofmesh.goldbach.tech/) 的米白／墨绿／金色主题。9 个数据节均可独立折叠，顶部“阅读口径”默认折叠；页内导航会自动展开目标节，打印时全部展开并在打印后恢复原状态。
+
 详细口径见 [`docs/DATA_DEFINITIONS.md`](docs/DATA_DEFINITIONS.md)，验收清单见 [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md)。
 
 ## 生产采集

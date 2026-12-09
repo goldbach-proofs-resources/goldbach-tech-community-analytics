@@ -14,96 +14,114 @@
    ========================================================= */
 :root {
   color-scheme: light dark;
-  --bg: #f3f5f8;
-  --bg-elev: #ffffff;
-  --bg-subtle: #eef1f6;
-  --bg-inset: #f8fafc;
-  --border: #d7dde6;
-  --border-strong: #b7c0cd;
-  --text: #141c26;
-  --text-2: #47525f;
-  --text-3: #5d6977;
 
-  --accent: #1f5fd0;
-  --accent-ink: #17479e;
-  --accent-soft: #e7eefb;
-  --accent-border: #b9cdf2;
+  /* ---- ProofMesh 真实色板（浅色）----
+     逐值取自 var/proofmesh-home.html 的 [data-theme="light"]，未做近似或改写。 */
+  --page: #f6f4ed;
+  --panel: #fffdf8;
+  --tint: #ecece1;
+  --command: #14241e;
+  --command-ink: #f4efdf;
+  --field: var(--panel);
+  --ink: #17231e;
+  --muted: #58625a;
+  --line: #dad9cc;
+  --field-border: #58625a;
+  --accent: #204136;
+  --accent-dark: #15332a;
+  --accent-ink: #fff;
+  --selected: #e9eae0;
+  --mesh: #14241e;
+  --chart-one: #2e614d;
+  --chart-two: #8c6b2d;
+  --chart-three: #a73e24;
+  --verified: #e8f1ea;
+  --verified-ink: #2e614d;
+  --tasks: #f7efd9;
+  --tasks-ink: #664b13;
+  --warning: #f1ead7;
+  --warning-ink: #685529;
+  --error: #faeee4;
+  --error-text: #a73e24;
 
-  --series-comments: #2b6cd9;
-  --series-replies: #9cc0f4;
-  --series-issues: #0f7d6b;
-  --series-discussions: #6f45c9;
-  --series-comments-soft: #e8f0fd;
-  --series-issues-soft: #e2f2ee;
-  --series-discussions-soft: #efeafc;
+  /* ---- 语义映射：只引用上面的色板变量，不新增任何色值 ---- */
+  --bg: var(--page);
+  --bg-elev: var(--panel);
+  --bg-subtle: var(--tint);
+  --bg-inset: var(--selected);
+  --border: var(--line);
+  --border-strong: var(--field-border);
+  --text: var(--ink);
+  --text-2: var(--muted);
+  --text-3: var(--muted);
+  --shadow: none;
 
-  --ok: #14633c;
-  --ok-soft: #e6f4ec;
-  --ok-border: #a8d5bb;
-  --warn: #8a4b00;
-  --warn-soft: #fff2d9;
-  --warn-border: #ecc98a;
-  --danger: #9c1c17;
-  --danger-soft: #fdeceb;
-  --danger-border: #f0b4ae;
-  --demo: #8f2569;
-  --demo-soft: #fbe9f3;
-  --demo-border: #e7b3d1;
-  --muted: #47525f;
-  --muted-soft: #eceff4;
-  --muted-border: #d5dbe4;
+  --link: var(--accent);
+  --link-hover: var(--accent-dark);
+  --accent-soft: var(--tint);
+  --accent-border: var(--line);
+
+  --series-comments: var(--chart-one);
+  --series-replies: var(--chart-two);
+  --series-issues: var(--chart-three);
+  --series-discussions: var(--muted);
+  --series-comments-soft: var(--tint);
+  --series-issues-soft: var(--tint);
+  --series-discussions-soft: var(--tint);
+
+  --ok: var(--verified-ink);
+  --ok-soft: var(--verified);
+  --ok-border: var(--verified-ink);
+  --warn: var(--warning-ink);
+  --warn-soft: var(--warning);
+  --warn-border: var(--warning-ink);
+  --danger: var(--error-text);
+  --danger-soft: var(--error);
+  --danger-border: var(--error-text);
+  --demo: var(--tasks-ink);
+  --demo-soft: var(--tasks);
+  --demo-border: var(--tasks-ink);
+  --muted-soft: var(--tint);
+  --muted-border: var(--line);
 
   --radius: 10px;
   --radius-sm: 6px;
-  --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .05);
-  --sans: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
-          "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
-  --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono",
-          Menlo, "Noto Sans Mono CJK SC", monospace;
+  /* ProofMesh 字体栈（系统字体，不加载任何字体文件） */
+  --sans: 'Segoe UI', 'Segoe UI Variable', 'Microsoft YaHei UI', 'PingFang SC',
+          'Noto Sans CJK SC', 'Noto Sans', system-ui, sans-serif;
+  --mono: 'Cascadia Code', 'JetBrains Mono', 'JuliaMono', 'Fira Code',
+          ui-monospace, monospace;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0d1218;
-    --bg-elev: #141b23;
-    --bg-subtle: #1a232d;
-    --bg-inset: #101720;
-    --border: #28323e;
-    --border-strong: #3a4756;
-    --text: #e7edf4;
-    --text-2: #b6c2cf;
-    --text-3: #94a3b3;
-
-    --accent: #7fb0ff;
-    --accent-ink: #a8c8ff;
-    --accent-soft: #182638;
-    --accent-border: #2c466b;
-
-    --series-comments: #6ea6ff;
-    --series-replies: #2f5a9c;
-    --series-issues: #45b89f;
-    --series-discussions: #a98bf5;
-    --series-comments-soft: #17263f;
-    --series-issues-soft: #122b26;
-    --series-discussions-soft: #231c3d;
-
-    --ok: #6dd39a;
-    --ok-soft: #12291d;
-    --ok-border: #24553b;
-    --warn: #f0c060;
-    --warn-soft: #2b2210;
-    --warn-border: #5c4517;
-    --danger: #ff9b93;
-    --danger-soft: #2e1614;
-    --danger-border: #5f2a26;
-    --demo: #f0a0d0;
-    --demo-soft: #2c1624;
-    --demo-border: #5c2a48;
-    --muted: #b6c2cf;
-    --muted-soft: #1a232d;
-    --muted-border: #2f3b49;
-
-    --shadow: 0 1px 2px rgba(0, 0, 0, .35);
+    /* ProofMesh 深色真实色板，逐值取自 var/proofmesh-home.html 的 :root */
+    --page: #121b16;
+    --panel: #1e2a22;
+    --tint: #26342a;
+    --command: #14221b;
+    --command-ink: #f4efdf;
+    --field: #16201a;
+    --ink: #f4efdf;
+    --muted: #b4bdae;
+    --line: #3c4d41;
+    --field-border: #566b5d;
+    --accent: #e3c580;
+    --accent-dark: #f0d79a;
+    --accent-ink: #121b16;
+    --selected: #2a3b30;
+    --mesh: #20382d;
+    --chart-one: #a2d6b1;
+    --chart-two: #e3c580;
+    --chart-three: #f1a486;
+    --verified: #1e3729;
+    --verified-ink: #a2d6b1;
+    --tasks: #382e18;
+    --tasks-ink: #f2d58a;
+    --warning: #2b271a;
+    --warning-ink: #e8cf91;
+    --error: #3c241d;
+    --error-text: #f1a486;
   }
 }
 
@@ -137,8 +155,8 @@ h1, h2, h3, h4 { margin: 0; font-weight: 650; line-height: 1.3; }
 p { margin: 0; }
 ul, ol { margin: 0; padding: 0; }
 
-a { color: var(--accent-ink); text-underline-offset: 2px; }
-a:hover { color: var(--accent); }
+a { color: var(--link); text-underline-offset: 2px; }
+a:hover { color: var(--link-hover); }
 
 a:focus-visible,
 summary:focus-visible,
@@ -233,8 +251,8 @@ body.tone-danger[data-watermark]::before { color: var(--danger); }
 .eyebrow .date-chip {
   font-weight: 650;
   color: var(--accent-ink);
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-border);
+  background: var(--accent);
+  border: 1px solid var(--accent-dark);
   border-radius: 4px;
   padding: 1px 8px;
   font-variant-numeric: tabular-nums;
@@ -267,7 +285,7 @@ h1 {
 .badge.tone-warn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn-border); }
 .badge.tone-danger { background: var(--danger-soft); color: var(--danger); border-color: var(--danger-border); }
 .badge.tone-demo { background: var(--demo-soft); color: var(--demo); border-color: var(--demo-border); }
-.badge.tone-accent { background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent-border); }
+.badge.tone-accent { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
 
 .meta-grid {
   display: grid;
@@ -286,15 +304,46 @@ h1 {
 .meta-value { font-size: .9rem; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .meta-hint { font-size: .75rem; color: var(--text-3); margin-top: 2px; overflow-wrap: anywhere; }
 
+/* 折叠指示器：CSS 三角形，不依赖字体、图片或脚本 */
+.caveat-summary::before,
+.section-summary::before {
+  content: "";
+  flex: 0 0 auto;
+  align-self: center;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 4px 0 4px 6px;
+  border-color: transparent transparent transparent var(--muted);
+}
+.caveat-panel[open] > .caveat-summary::before,
+.section-details[open] > .section-summary::before {
+  border-width: 6px 4px 0 4px;
+  border-color: var(--muted) transparent transparent transparent;
+}
+
 .caveat-panel {
   margin-top: 16px;
   background: var(--bg-elev);
   border: 1px solid var(--border);
   border-left: 4px solid var(--accent);
   border-radius: var(--radius-sm);
-  padding: 12px 14px;
+  padding: 10px 14px;
 }
-.caveat-heading { font-size: .84rem; color: var(--text-2); margin-bottom: 8px; }
+.caveat-summary,
+.section-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  cursor: pointer;
+  list-style: none;
+}
+.caveat-summary::-webkit-details-marker,
+.section-summary::-webkit-details-marker { display: none; }
+.caveat-heading { font-size: .92rem; color: var(--text); }
+.caveat-summary-hint { font-size: .8rem; color: var(--text-3); }
+.caveat-panel[open] > .caveat-summary { margin-bottom: 10px; }
 .caveat-list {
   list-style: none;
   display: grid;
@@ -321,7 +370,7 @@ h1 {
   border: 1px solid var(--border);
   border-radius: 999px;
 }
-.toc-list a:hover { color: var(--accent-ink); border-color: var(--accent-border); background: var(--accent-soft); }
+.toc-list a:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
 
 /* =========================================================
    5. 常驻口径条（滚动时持续可见）
@@ -365,19 +414,16 @@ h1 {
    6. 区块与卡片
    ========================================================= */
 .section { margin-top: 30px; scroll-margin-top: 76px; }
-.section-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 14px;
-  margin-bottom: 12px;
-}
-.section-head h2 { font-size: 1.08rem; display: flex; align-items: baseline; gap: 10px; }
+.section-details { display: block; }
+.section-summary { padding: 2px 0 10px; }
+.section-summary h2 { font-size: 1.08rem; display: flex; align-items: baseline; gap: 10px; }
+.section-details[open] > .section-summary { border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+.section-body { display: block; }
 .sec-index {
   font-family: var(--mono);
   font-size: .76rem;
   font-weight: 700;
-  color: var(--accent-ink);
+  color: var(--accent);
   background: var(--accent-soft);
   border: 1px solid var(--accent-border);
   border-radius: 4px;
@@ -416,7 +462,7 @@ h1 {
   padding: 0 6px;
   font-size: .7rem;
   font-weight: 600;
-  color: var(--accent-ink);
+  color: var(--accent);
   background: var(--accent-soft);
   border: 1px solid var(--accent-border);
   border-radius: 4px;
@@ -478,21 +524,25 @@ h1 {
   background: var(--border-strong);
   flex: 0 0 auto;
 }
-.swatch.series-comments, .seg-seg.series-comments { background: var(--series-comments); }
-.swatch.series-replies, .seg-seg.series-replies { background: var(--series-replies); }
-.swatch.series-issues, .seg-seg.series-issues { background: var(--series-issues); }
-.swatch.series-discussions, .seg-seg.series-discussions { background: var(--series-discussions); }
-.swatch.seg-a, .seg-seg.seg-a { background: var(--series-comments); }
-.swatch.seg-b, .seg-seg.seg-b { background: var(--series-discussions); }
-.swatch.seg-c, .seg-seg.seg-c { background: var(--border-strong); }
-.swatch.seg-d, .seg-seg.seg-d { background: var(--warn); }
-.swatch.age-a, .seg-seg.age-a { background: var(--series-issues); }
-.swatch.age-b, .seg-seg.age-b { background: var(--series-comments); }
-.swatch.age-c, .seg-seg.age-c { background: var(--warn); }
-.swatch.age-d, .seg-seg.age-d { background: var(--danger); }
-.swatch.ai-a, .seg-seg.ai-a { background: var(--series-issues); }
-.swatch.ai-b, .seg-seg.ai-b { background: var(--border-strong); }
-.swatch.ai-c, .seg-seg.ai-c { background: var(--danger); }
+/* 图例与分布条配色：只用 ProofMesh 的 chart-one / chart-two / chart-three / muted */
+.swatch.series-comments, .seg-seg.series-comments { background: var(--chart-one); }
+.swatch.series-replies, .seg-seg.series-replies { background: var(--chart-two); }
+.swatch.series-issues, .seg-seg.series-issues { background: var(--chart-three); }
+.swatch.series-discussions, .seg-seg.series-discussions { background: var(--muted); }
+/* 任务 ID 分桶：唯一 / 多个 / 未声明 / 格式异常 */
+.swatch.seg-a, .seg-seg.seg-a { background: var(--chart-one); }
+.swatch.seg-b, .seg-seg.seg-b { background: var(--chart-two); }
+.swatch.seg-c, .seg-seg.seg-c { background: var(--muted); }
+.swatch.seg-d, .seg-seg.seg-d { background: var(--chart-three); }
+/* open Issue 年龄：0–7 / 8–30 / 31–90 / >90 天 */
+.swatch.age-a, .seg-seg.age-a { background: var(--chart-one); }
+.swatch.age-b, .seg-seg.age-b { background: var(--chart-two); }
+.swatch.age-c, .seg-seg.age-c { background: var(--muted); }
+.swatch.age-d, .seg-seg.age-d { background: var(--chart-three); }
+/* AI 审阅进度：已审阅 / 待处理 / 失败 */
+.swatch.ai-a, .seg-seg.ai-a { background: var(--chart-one); }
+.swatch.ai-b, .seg-seg.ai-b { background: var(--chart-two); }
+.swatch.ai-c, .seg-seg.ai-c { background: var(--chart-three); }
 
 .grid-line { stroke: var(--border); stroke-width: 1; }
 .axis-line { stroke: var(--border-strong); stroke-width: 1; }
@@ -504,8 +554,8 @@ h1 {
 .bar-b { fill: var(--series-replies); }
 .bar-c { fill: var(--series-issues); }
 .bar-d { fill: var(--series-discussions); }
-.today-band { fill: var(--accent-soft); }
-.today-text { fill: var(--accent-ink); font-size: 10px; font-weight: 600; }
+.today-band { fill: var(--selected); }
+.today-text { fill: var(--accent); font-size: 10px; font-weight: 600; }
 
 /* 分布条 */
 .seg-block { margin-top: 8px; }
@@ -752,14 +802,16 @@ h1 {
 /* =========================================================
    10. 页脚与未注入数据的提示
    ========================================================= */
+/* 页脚使用 ProofMesh 的 command 底色与 command-ink 文字 */
 .page-footer {
   margin-top: 36px;
-  border-top: 1px solid var(--border);
-  background: var(--bg-elev);
+  border-top: 1px solid var(--field-border);
+  background: var(--command);
+  color: var(--command-ink);
   padding: 18px 0 28px;
 }
-.footer-line { font-size: .82rem; color: var(--text-2); overflow-wrap: anywhere; }
-.footer-note { margin-top: 6px; font-size: .76rem; color: var(--text-3); }
+.footer-line { font-size: .82rem; color: var(--command-ink); overflow-wrap: anywhere; }
+.footer-note { margin-top: 6px; font-size: .76rem; color: var(--command-ink); }
 
 .notice-wrap { padding: 56px 20px 64px; }
 .notice-card { max-width: 760px; margin: 0 auto; padding: 26px 28px; }
@@ -885,50 +937,42 @@ html.is-unfilled .page-shell { display: none; }
    13. 打印
    ========================================================= */
 @media print {
+  /* 打印使用 ProofMesh 浅色真实色板（与 [data-theme="light"] 逐值一致） */
   :root {
     color-scheme: light;
-    --bg: #ffffff;
-    --bg-elev: #ffffff;
-    --bg-subtle: #f2f4f7;
-    --bg-inset: #f7f8fa;
-    --border: #c9d0da;
-    --border-strong: #9aa5b4;
-    --text: #000000;
-    --text-2: #333b45;
-    --text-3: #4d5763;
-    --accent: #17479e;
-    --accent-ink: #17479e;
-    --accent-soft: #eef2fa;
-    --accent-border: #b9cdf2;
-    --series-comments: #2b6cd9;
-    --series-replies: #9cc0f4;
-    --series-issues: #0f7d6b;
-    --series-discussions: #6f45c9;
-    --series-comments-soft: #e8f0fd;
-    --series-issues-soft: #e2f2ee;
-    --series-discussions-soft: #efeafc;
-    --ok: #14633c;
-    --ok-soft: #e6f4ec;
-    --ok-border: #a8d5bb;
-    --warn: #8a4b00;
-    --warn-soft: #fff2d9;
-    --warn-border: #ecc98a;
-    --danger: #9c1c17;
-    --danger-soft: #fdeceb;
-    --danger-border: #f0b4ae;
-    --demo: #8f2569;
-    --demo-soft: #fbe9f3;
-    --demo-border: #e7b3d1;
-    --muted: #333b45;
-    --muted-soft: #eceff4;
-    --muted-border: #d5dbe4;
+    --page: #f6f4ed;
+    --panel: #fffdf8;
+    --tint: #ecece1;
+    --command: #14241e;
+    --command-ink: #f4efdf;
+    --field: #fffdf8;
+    --ink: #17231e;
+    --muted: #58625a;
+    --line: #dad9cc;
+    --field-border: #58625a;
+    --accent: #204136;
+    --accent-dark: #15332a;
+    --accent-ink: #fff;
+    --selected: #e9eae0;
+    --mesh: #14241e;
+    --chart-one: #2e614d;
+    --chart-two: #8c6b2d;
+    --chart-three: #a73e24;
+    --verified: #e8f1ea;
+    --verified-ink: #2e614d;
+    --tasks: #f7efd9;
+    --tasks-ink: #664b13;
+    --warning: #f1ead7;
+    --warning-ink: #685529;
+    --error: #faeee4;
+    --error-text: #a73e24;
     --shadow: none;
   }
 
   @page { margin: 14mm 12mm; }
 
   html { font-size: 11pt; }
-  body { background: #ffffff; color: #000000; font-size: 10pt; line-height: 1.45; }
+  body { font-size: 10pt; line-height: 1.45; }
 
   .skip-link,
   .sticky-bar,
@@ -938,7 +982,8 @@ html.is-unfilled .page-shell { display: none; }
   .container { max-width: none; padding: 0; }
   .page-header { padding-top: 0; }
   .section { margin-top: 18px; scroll-margin-top: 0; }
-  .section-head h2 { break-after: avoid; page-break-after: avoid; }
+  .section-summary,
+  .caveat-summary { break-after: avoid; page-break-after: avoid; }
 
   .card,
   .chart-card,
@@ -948,26 +993,30 @@ html.is-unfilled .page-shell { display: none; }
   .ai-item,
   .digest-card { break-inside: avoid; page-break-inside: avoid; }
 
-  .card,
-  .table-wrap,
-  .chart-card { box-shadow: none; }
-
   .metric-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   .metric-value { font-size: 1.35rem; }
   .chart-grid { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 10px; }
   .data-table { font-size: 9pt; }
-  .data-table thead th { background: #f2f4f7; }
 
-  a { color: #000000; text-decoration: underline; }
+  a { color: var(--accent); text-decoration: underline; }
   .print-url::after {
     content: " (" attr(href) ")";
     font-size: .85em;
-    color: #444444;
+    color: var(--muted);
     word-break: break-all;
   }
 
   body[data-watermark]::before { opacity: .05; }
-  .page-footer { margin-top: 20px; }
+
+  /* 打印时页脚回到浅色，避免整块深色底色耗墨 */
+  .page-footer {
+    margin-top: 20px;
+    background: transparent;
+    color: var(--ink);
+    border-top: 1px solid var(--line);
+  }
+  .footer-line,
+  .footer-note { color: var(--ink); }
 }
 </style>
 </head>
@@ -992,8 +1041,11 @@ html.is-unfilled .page-shell { display: none; }
 
       <dl class="meta-grid" id="meta-grid"></dl>
 
-      <section class="caveat-panel" aria-labelledby="caveat-heading">
-        <h2 class="caveat-heading" id="caveat-heading">阅读口径（始终适用）</h2>
+      <details class="caveat-panel" id="caveat-details">
+        <summary class="caveat-summary">
+          <h2 class="caveat-heading" id="caveat-heading">阅读口径（始终适用）</h2>
+          <span class="caveat-summary-hint">活动 ≠ 研究进展 · 声明任务关联未验证 · AI 仅辅助（展开查看说明）</span>
+        </summary>
         <ul class="caveat-list">
           <li>
             <strong>活动 ≠ 研究进展</strong>
@@ -1008,7 +1060,7 @@ html.is-unfilled .page-shell { display: none; }
             <span>AI 只给辅助主题、短摘要、风险候选与来源节点，不确认成果、缺陷或任务状态。</span>
           </li>
         </ul>
-      </section>
+      </details>
 
       <nav class="toc" aria-label="章节导航">
         <ul class="toc-list">
@@ -1041,106 +1093,142 @@ html.is-unfilled .page-shell { display: none; }
   <main class="container" id="main-content">
 
     <section class="section" id="sec-activity" aria-labelledby="h-activity">
-      <div class="section-head">
-        <h2 id="h-activity"><span class="sec-index" aria-hidden="true">01</span>活动事实</h2>
-        <p class="section-note">按报告时区的自然日统计；数字 0 表示当日没有新增，不代表没有存量。</p>
-      </div>
-      <div class="metric-grid" id="activity-cards"></div>
+      <details class="section-details" id="details-activity" open>
+        <summary class="section-summary">
+          <h2 id="h-activity"><span class="sec-index" aria-hidden="true">01</span>活动事实</h2>
+          <span class="section-note">按报告时区的自然日统计；数字 0 表示当日没有新增，不代表没有存量。</span>
+        </summary>
+        <div class="section-body">
+          <div class="metric-grid" id="activity-cards"></div>
+        </div>
+      </details>
     </section>
 
     <section class="section" id="sec-trend" aria-labelledby="h-trend">
-      <div class="section-head">
-        <h2 id="h-trend"><span class="sec-index" aria-hidden="true">02</span>近 7 日趋势</h2>
-        <p class="section-note">原生 SVG 绘制，不依赖图表库；数值同时提供数据表。</p>
-      </div>
-      <p class="note-line" id="trend-note"></p>
-      <div class="chart-grid" id="trend-charts"></div>
-      <details class="disclosure" id="trend-details">
-        <summary id="trend-summary">查看趋势数据表</summary>
-        <div id="trend-table"></div>
+      <details class="section-details" id="details-trend" open>
+        <summary class="section-summary">
+          <h2 id="h-trend"><span class="sec-index" aria-hidden="true">02</span>近 7 日趋势</h2>
+          <span class="section-note">原生 SVG 绘制，不依赖图表库；数值同时提供数据表。</span>
+        </summary>
+        <div class="section-body">
+          <p class="note-line" id="trend-note"></p>
+          <div class="chart-grid" id="trend-charts"></div>
+          <details class="disclosure" id="trend-details">
+            <summary id="trend-summary">查看趋势数据表</summary>
+            <div id="trend-table"></div>
+          </details>
+        </div>
       </details>
     </section>
 
     <section class="section" id="sec-tasks" aria-labelledby="h-tasks">
-      <div class="section-head">
-        <h2 id="h-tasks"><span class="sec-index" aria-hidden="true">03</span>声明任务活动</h2>
-        <p class="section-note">按当前标题中的声明任务 ID 归集当日活跃线程；关联未与任务目录核验。</p>
-      </div>
-      <div class="stack">
-        <div class="card card-pad" id="task-attribution"></div>
-        <div id="tasks-table"></div>
-      </div>
+      <details class="section-details" id="details-tasks" open>
+        <summary class="section-summary">
+          <h2 id="h-tasks"><span class="sec-index" aria-hidden="true">03</span>声明任务活动</h2>
+          <span class="section-note">按当前标题中的声明任务 ID 归集当日活跃线程；关联未与任务目录核验。</span>
+        </summary>
+        <div class="section-body">
+          <div class="stack">
+            <div class="card card-pad" id="task-attribution"></div>
+            <div id="tasks-table"></div>
+          </div>
+        </div>
+      </details>
     </section>
 
     <section class="section" id="sec-queues" aria-labelledby="h-queues">
-      <div class="section-head">
-        <h2 id="h-queues"><span class="sec-index" aria-hidden="true">04</span>无响应 / 停滞队列</h2>
-        <p class="section-note">队列是提示，不是结论；open Issue 不等于积压。</p>
-      </div>
-      <div class="stack">
-        <div id="queue-noresp"></div>
-        <div class="card card-pad" id="issue-age"></div>
-        <div id="queue-stale"></div>
-      </div>
+      <details class="section-details" id="details-queues" open>
+        <summary class="section-summary">
+          <h2 id="h-queues"><span class="sec-index" aria-hidden="true">04</span>无响应 / 停滞队列</h2>
+          <span class="section-note">队列是提示，不是结论；open Issue 不等于积压。</span>
+        </summary>
+        <div class="section-body">
+          <div class="stack">
+            <div id="queue-noresp"></div>
+            <div class="card card-pad" id="issue-age"></div>
+            <div id="queue-stale"></div>
+          </div>
+        </div>
+      </details>
     </section>
 
     <section class="section" id="sec-high" aria-labelledby="h-high">
-      <div class="section-head">
-        <h2 id="h-high"><span class="sec-index" aria-hidden="true">05</span>评论增量较高讨论</h2>
-        <p class="section-note">当日评论增量较高的线程；顺序与后端一致，未做二次排序。</p>
-      </div>
-      <div id="high-activity-table"></div>
+      <details class="section-details" id="details-high" open>
+        <summary class="section-summary">
+          <h2 id="h-high"><span class="sec-index" aria-hidden="true">05</span>评论增量较高讨论</h2>
+          <span class="section-note">当日评论增量较高的线程；顺序与后端一致，未做二次排序。</span>
+        </summary>
+        <div class="section-body">
+          <div id="high-activity-table"></div>
+        </div>
+      </details>
     </section>
 
     <section class="section" id="sec-ai" aria-labelledby="h-ai">
-      <div class="section-head">
-        <h2 id="h-ai"><span class="sec-index" aria-hidden="true">06</span>AI 辅助阅读</h2>
-        <p class="section-note">AI 输出仅用于辅助阅读，不确认成果、缺陷、主任务或任务状态。</p>
-      </div>
-      <div class="stack">
-        <div class="card card-pad" id="ai-summary"></div>
-        <div class="stack" id="ai-items"></div>
-      </div>
+      <details class="section-details" id="details-ai" open>
+        <summary class="section-summary">
+          <h2 id="h-ai"><span class="sec-index" aria-hidden="true">06</span>AI 辅助阅读</h2>
+          <span class="section-note">AI 输出仅用于辅助阅读，不确认成果、缺陷、主任务或任务状态。</span>
+        </summary>
+        <div class="section-body">
+          <div class="stack">
+            <div class="card card-pad" id="ai-summary"></div>
+            <div class="stack" id="ai-items"></div>
+          </div>
+        </div>
+      </details>
     </section>
 
     <section class="section" id="sec-digest" aria-labelledby="h-digest">
-      <div class="section-head">
-        <h2 id="h-digest"><span class="sec-index" aria-hidden="true">07</span>长线程摘要</h2>
-        <p class="section-note">可能阻塞与未决问题，均附来源节点 ID 与原文引用；属于辅助线索，不是结论。</p>
-      </div>
-      <div class="stack" id="digest-items"></div>
+      <details class="section-details" id="details-digest" open>
+        <summary class="section-summary">
+          <h2 id="h-digest"><span class="sec-index" aria-hidden="true">07</span>长线程摘要</h2>
+          <span class="section-note">可能阻塞与未决问题，均附来源节点 ID 与原文引用；属于辅助线索，不是结论。</span>
+        </summary>
+        <div class="section-body">
+          <div class="stack" id="digest-items"></div>
+        </div>
+      </details>
     </section>
 
     <section class="section" id="sec-refs" aria-labelledby="h-refs">
-      <div class="section-head">
-        <h2 id="h-refs"><span class="sec-index" aria-hidden="true">08</span>引用与参考</h2>
-        <p class="section-note">后端给出的引用记录，关联到来源节点 ID；未验证其内容。</p>
-      </div>
-      <div class="card card-pad" id="references-list"></div>
+      <details class="section-details" id="details-refs" open>
+        <summary class="section-summary">
+          <h2 id="h-refs"><span class="sec-index" aria-hidden="true">08</span>引用与参考</h2>
+          <span class="section-note">后端给出的引用记录，关联到来源节点 ID；未验证其内容。</span>
+        </summary>
+        <div class="section-body">
+          <div class="card card-pad" id="references-list"></div>
+        </div>
+      </details>
     </section>
 
     <section class="section" id="sec-quality" aria-labelledby="h-quality">
-      <div class="section-head">
-        <h2 id="h-quality"><span class="sec-index" aria-hidden="true">09</span>数据质量与口径</h2>
-        <p class="section-note">source_coverage 与 AI 覆盖率是两个独立指标，请勿混用。</p>
-      </div>
-      <div class="split-grid">
-        <div class="card card-pad" id="quality-coverage"></div>
-        <div class="card card-pad" id="quality-notes"></div>
-      </div>
-      <div class="card card-pad" style="margin-top:12px;">
-        <h3 class="card-title">固定口径说明</h3>
-        <ul class="definition-list">
-          <li><strong>活动量不是研究进展。</strong>评论数、线程数与账号数只说明当日有人发言。</li>
-          <li><strong>标题任务 ID 是声明关联。</strong>未与任务目录核验；attribution_basis 为 current_title 时尤其如此。</li>
-          <li><strong>open Issue 不等于积压。</strong>无响应队列与年龄分布只是提示。</li>
-          <li><strong>AI 仅辅助。</strong>只输出辅助主题、短摘要、风险候选与来源节点 ID，不确认成果、缺陷、主任务或任务状态。</li>
-          <li><strong>时间口径。</strong>内部使用 UTC，按报告时区的半开自然日区间归集；编辑不增加活动。</li>
-          <li><strong>未采集 Issue Events。</strong>因此本报告不输出 resolved / closed 趋势。</li>
-          <li><strong>只读统计。</strong>本项目不在主站创建或修改任何内容。</li>
-        </ul>
-      </div>
-      <div class="card card-pad" style="margin-top:12px;" id="quality-meta"></div>
+      <details class="section-details" id="details-quality" open>
+        <summary class="section-summary">
+          <h2 id="h-quality"><span class="sec-index" aria-hidden="true">09</span>数据质量与口径</h2>
+          <span class="section-note">source_coverage 与 AI 覆盖率是两个独立指标，请勿混用。</span>
+        </summary>
+        <div class="section-body">
+          <div class="split-grid">
+            <div class="card card-pad" id="quality-coverage"></div>
+            <div class="card card-pad" id="quality-notes"></div>
+          </div>
+          <div class="card card-pad" style="margin-top:12px;">
+            <h3 class="card-title">固定口径说明</h3>
+            <ul class="definition-list">
+              <li><strong>活动量不是研究进展。</strong>评论数、线程数与账号数只说明当日有人发言。</li>
+              <li><strong>标题任务 ID 是声明关联。</strong>未与任务目录核验；attribution_basis 为 current_title 时尤其如此。</li>
+              <li><strong>open Issue 不等于积压。</strong>无响应队列与年龄分布只是提示。</li>
+              <li><strong>AI 仅辅助。</strong>只输出辅助主题、短摘要、风险候选与来源节点 ID，不确认成果、缺陷、主任务或任务状态。</li>
+              <li><strong>时间口径。</strong>内部使用 UTC，按报告时区的半开自然日区间归集；编辑不增加活动。</li>
+              <li><strong>未采集 Issue Events。</strong>因此本报告不输出 resolved / closed 趋势。</li>
+              <li><strong>只读统计。</strong>本项目不在主站创建或修改任何内容。</li>
+            </ul>
+          </div>
+          <div class="card card-pad" style="margin-top:12px;" id="quality-meta"></div>
+        </div>
+      </details>
     </section>
 
   </main>
@@ -2653,23 +2741,74 @@ html.is-unfilled .page-shell { display: none; }
     document.documentElement.classList.remove('is-unfilled');
     var wrap = byId('notice-wrap');
     if (wrap) wrap.hidden = true;
+    revealHashTarget();
   }
 
-  /* 打印时展开所有折叠块，结束后恢复 */
-  var openedForPrint = [];
+  /* =======================================================
+   * 折叠契约
+   * 折叠本身完全由原生 details/summary 完成（无 JS 时同样可用）。
+   * 脚本只做两件事：
+   *   1) hash 跳转 / 页内导航时，展开目标所在的 details 链；
+   *   2) 打印前展开全部 details，打印后逐个恢复打印前的状态。
+   * 不使用任何动画或定时器。
+   * ======================================================= */
+  function openDetailsChain(node) {
+    var opened = false;
+    var n = node;
+    while (n && n !== document.body) {
+      if (n.tagName === 'DETAILS' && !n.open) {
+        n.open = true;
+        opened = true;
+      }
+      n = n.parentElement;
+    }
+    return opened;
+  }
+
+  function revealHashTarget() {
+    var raw = window.location.hash;
+    if (!raw || raw.length < 2) return;
+    var id = raw.slice(1);
+    try { id = decodeURIComponent(id); } catch (e) { /* 保留原始片段 */ }
+    var target = document.getElementById(id);
+    if (!target) return;
+
+    /* 1) 目标自身或祖先链上的 details（例如 #details-ai、#trend-table） */
+    var opened = openDetailsChain(target);
+
+    /* 2) 目标是外层 section 时，折叠内容在它的直接子 details 里（例如 #sec-ai → #details-ai） */
+    if (target.tagName !== 'DETAILS') {
+      var inners = [];
+      try {
+        inners = target.querySelectorAll(':scope > details.section-details');
+      } catch (e) {
+        inners = [];
+      }
+      for (var i = 0; i < inners.length; i++) {
+        if (openDetailsChain(inners[i])) opened = true;
+      }
+    }
+
+    if (opened && typeof target.scrollIntoView === 'function') {
+      target.scrollIntoView();
+    }
+  }
+
+  window.addEventListener('hashchange', revealHashTarget);
+
+  /* 打印时展开所有折叠块，结束后逐个恢复打印前的状态 */
+  var printRestore = [];
   window.addEventListener('beforeprint', function () {
-    openedForPrint = [];
+    printRestore = [];
     var list = document.querySelectorAll('details');
     for (var i = 0; i < list.length; i++) {
-      if (!list[i].open) {
-        list[i].open = true;
-        openedForPrint.push(list[i]);
-      }
+      printRestore.push({ node: list[i], wasOpen: list[i].open });
+      list[i].open = true;
     }
   });
   window.addEventListener('afterprint', function () {
-    openedForPrint.forEach(function (d) { d.open = false; });
-    openedForPrint = [];
+    printRestore.forEach(function (rec) { rec.node.open = rec.wasOpen; });
+    printRestore = [];
   });
 
   boot();

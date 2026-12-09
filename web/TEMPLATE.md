@@ -9,6 +9,9 @@
 | `web/TEMPLATE.md` | 前端 | 本说明 |
 | `web/preview.html` | 前端 | 用 `examples/report.sample.json` 注入生成的视觉自检文件，**不是**生产产物 |
 
+主题遵循 ProofMesh（https://proofmesh.goldbach.tech/）的真实色板与系统字体栈，
+色值来源与映射见第 4 节；区块折叠契约见第 5 节。
+
 ---
 
 ## 1. 占位符契约
@@ -126,12 +129,95 @@ JS 不可用时同样显示这张卡片（另有 `<noscript>` 提示）。
 
 - `quality.pagination_complete === false` 时额外加「分页不完整」红色徽章，并在状态条末尾追加说明。
 - 水印是 CSS 伪元素文本（`body::before` + `content: attr(data-watermark)`），不使用任何图片；固定定位、不拦截点击、打印时降低不透明度。
-- 三条口径提示始终可见：页头「阅读口径」面板 + 滚动时常驻的顶部口径条（活动 ≠ 研究进展 / 声明任务关联未验证 / AI 仅辅助）。
+- 三条口径提示始终可见：页头「阅读口径」折叠面板（默认折叠，summary 上带一行摘要）+ 滚动时常驻的顶部口径条（活动 ≠ 研究进展 / 声明任务关联未验证 / AI 仅辅助）。
 - 状态只影响视觉强度，不改变任何数字。
+- 状态配色与 ProofMesh 语义色一一对应：demo → tasks（金色）、provisional → warning、incomplete → error、complete/ok → verified，详见第 4 节。
 
 ---
 
-## 4. 响应式与打印
+## 4. 主题与色板（ProofMesh 来源）
+
+模板配色**逐值取自** `var/proofmesh-home.html` 第 54–133 行的 ProofMesh 色板
+（浅色取 `[data-theme="light"]`，深色取其 `:root`），没有取近似色，也没有新增色值：
+模板内全部 41 个色值字面量都属于该色板，且不含任何 `rgb()` / `rgba()` / `hsl()`。
+
+| 角色 | 浅色 | 深色 |
+| --- | --- | --- |
+| page | `#f6f4ed` | `#121b16` |
+| panel | `#fffdf8` | `#1e2a22` |
+| tint | `#ecece1` | `#26342a` |
+| command / command-ink | `#14241e` / `#f4efdf` | `#14221b` / `#f4efdf` |
+| field | `#fffdf8` | `#16201a` |
+| ink | `#17231e` | `#f4efdf` |
+| muted | `#58625a` | `#b4bdae` |
+| line | `#dad9cc` | `#3c4d41` |
+| field-border | `#58625a` | `#566b5d` |
+| accent / accent-dark / accent-ink | `#204136` / `#15332a` / `#fff` | `#e3c580` / `#f0d79a` / `#121b16` |
+| selected | `#e9eae0` | `#2a3b30` |
+| chart-one / chart-two / chart-three | `#2e614d` / `#8c6b2d` / `#a73e24` | `#a2d6b1` / `#e3c580` / `#f1a486` |
+| verified / verified-ink | `#e8f1ea` / `#2e614d` | `#1e3729` / `#a2d6b1` |
+| tasks / tasks-ink | `#f7efd9` / `#664b13` | `#382e18` / `#f2d58a` |
+| warning / warning-ink | `#f1ead7` / `#685529` | `#2b271a` / `#e8cf91` |
+| error / error-text | `#faeee4` / `#a73e24` | `#3c241d` / `#f1a486` |
+
+模板内部语义变量只引用上述 token，不引入新色值：
+
+| 模板变量 | 取值 |
+| --- | --- |
+| `--bg` / `--bg-elev` / `--bg-subtle` / `--bg-inset` | page / panel / tint / selected |
+| `--border` / `--border-strong` | line / field-border |
+| `--text` / `--text-2` / `--text-3` | ink / muted / muted |
+| `--link` / `--link-hover` | accent / accent-dark |
+| `--accent-soft` / `--accent-border` | tint / line |
+| `--series-comments` / `-replies` / `-issues` / `-discussions` | chart-one / chart-two / chart-three / muted |
+| `--ok` / `--warn` / `--danger` / `--demo` | verified / warning / error / tasks |
+
+状态色对应：
+
+| 报告状态 | 色板角色 |
+| --- | --- |
+| `demo` | tasks（金色） |
+| `provisional` | warning |
+| `incomplete` | error |
+| `ok` / `final` / `complete` / `production` | verified |
+| 未知 / 中性徽章 | tint + muted |
+
+图表与分布条统一使用 4 个色板角色：`chart-one`（主 / 已审阅 / 唯一 ID / 0–7 天）、
+`chart-two`（次要 / 待处理 / 多个 ID / 8–30 天）、`chart-three`（需注意 / 失败 / 格式异常 / >90 天）、
+`muted`（中性 / 未声明 / 31–90 天）。趋势图：评论 = chart-one、回复 = chart-two、新增 Issue = chart-three、新增 Discussion = muted。
+
+字体沿用 ProofMesh 系统栈：`Segoe UI / Segoe UI Variable / Microsoft YaHei UI / PingFang SC / Noto Sans CJK SC / Noto Sans / system-ui`，
+等宽为 `Cascadia Code / JetBrains Mono / JuliaMono / Fira Code / ui-monospace`；**不加载任何字体文件或外部 CSS**。
+
+页脚使用 `command` 底色 + `command-ink` 文字（打印时回到浅色，避免整块深色耗墨）。
+`--mesh` 按色板声明但日报布局未使用。
+
+---
+
+## 5. 折叠契约
+
+所有折叠都是**原生 `<details>` / `<summary>`**，不依赖 JS；无 JS 时折叠与展开照常工作。
+
+| 元素 | id | 默认 |
+| --- | --- | --- |
+| 阅读口径（页头） | `caveat-details` | **关闭** |
+| 01–09 九个主区块 | `details-activity` … `details-quality` | 打开（`open` 属性） |
+| 趋势数据表（02 内嵌） | `trend-details` | 关闭 |
+
+- `<summary>` 内直接放 `<h2>`（HTML 允许 summary 含 heading content），标题层级与 `section[aria-labelledby]` 语义保持不变。
+- 每个 `<section id="sec-…">` 仍是 hash 锚点；折叠指示器是 CSS 三角形（`::before` + border），不依赖字体或图片。
+- 脚本只做两件事（模板中只有 3 处 `.open` 赋值）：
+  1. `hashchange` 与首次渲染后展开目标所在折叠块，必要时再 `scrollIntoView()`。展开规则：
+     - 目标自身是 `<details>`（如 `#details-ai`、`#caveat-details`），或位于 details 内部（如 `#trend-table`）：展开目标自身与**全部祖先** details；
+     - 目标是外层 `<section id="sec-…">`（页内导航与 hash 的实际锚点）：展开它的**直接子** `details.section-details`（如 `#sec-ai → #details-ai`）。
+
+     两条规则同时生效，因此 `#sec-ai`、`#details-ai`、`#trend-table` 三类锚点都能正确展开。
+  2. `beforeprint` 展开**全部** details，`afterprint` 逐个恢复打印前的状态（阅读口径因此回到默认关闭）。
+- 不使用动画、定时器或 JS 按钮；窄屏下 summary 内的标题与说明自动换行。
+
+---
+
+## 6. 响应式与打印
 
 | 宽度 | 行为 |
 | --- | --- |
@@ -142,14 +228,14 @@ JS 不可用时同样显示这张卡片（另有 `<noscript>` 提示）。
 
 打印（`@media print`）：
 
-- 强制浅色变量、去掉阴影、隐藏章节导航与常驻口径条（口径面板仍在页头）。
-- `break-inside: avoid` 作用于卡片、表格行、图表。
-- `beforeprint` 事件会展开所有 `<details>`（趋势数据表），`afterprint` 恢复原状。
+- 强制使用 ProofMesh 浅色真实色板、去掉阴影、隐藏章节导航与常驻口径条（阅读口径折叠面板仍在页头）。
+- `break-inside: avoid` 作用于卡片、表格行、图表；`break-after: avoid` 作用于 summary。
+- `beforeprint` 事件会展开**所有** `<details>`（含默认关闭的阅读口径与趋势数据表），`afterprint` 逐个恢复打印前的状态。
 - 带 `print-url` 类的链接在打印时追加 `(URL)`，便于纸质追溯。
 
 ---
 
-## 5. 重新生成 `web/preview.html`
+## 7. 重新生成 `web/preview.html`
 
 只用 Python 3.11+ 标准库，脚本放在仓库外（例如 `%TEMP%\inject_preview.py`），避免越界创建文件：
 
@@ -192,21 +278,22 @@ python "$env:TEMP\inject_preview.py"
 
 ---
 
-## 6. 可访问性设计
+## 8. 可访问性设计
 
 - `<html lang="zh-CN">`、跳到正文链接（`.skip-link`，聚焦时可见）、`header` / `nav` / `main` / `footer` 地标、每个区块 `aria-labelledby` 指向自己的 `h2`。
 - 标题层级连续（`h1` → `h2` → `h3`/`h4`），章节序号 `01–09` 对读屏隐藏（`aria-hidden`）。
+- 折叠使用原生 `<details>` / `<summary>`：键盘可聚焦、Enter/Space 切换、读屏可获得展开状态；`<h2>` 位于 `<summary>` 内，语义不变。
 - 表格：`<caption>`、`scope="col"`；窄屏堆叠时列名通过 `::before` + `data-label` 显示，表头用视觉隐藏而非 `display:none`，保留读屏语义。
 - 图表：`<svg role="img" aria-label>` + 内部 `<title>` / `<desc>`；每根柱子有 `<title>` 原生提示；同时提供完整数据表（`<details>`）。
-- 数字与状态都不只靠颜色表达：0 / 缺失有文字差异，状态徽章始终带文字。
+- 数字与状态都不只靠颜色表达：0 / 缺失有文字差异，状态徽章始终带文字，分布条带图例与数值。
 - 焦点：所有可聚焦元素有 `:focus-visible` 描边；链接下划线偏移，避免与文字重叠。
-- 动效：页面没有入场动画；`prefers-reduced-motion: reduce` 时把过渡/动画时长压到 0.001ms 并关闭平滑滚动。
-- 对比度（已用 headless 浏览器实测前景/背景亮度比）：正文 ≥ 5.1、表格表头 7.0、状态徽章 6.85、图表脚注 5.6，深色模式与打印模式全部 ≥ 6.7。
-- 打印：强制浅色、展开折叠块、保留水印（降低不透明度）。
+- 动效：页面没有入场动画，也没有 `@keyframes`；`prefers-reduced-motion: reduce` 时把过渡/动画时长压到 0.001ms 并关闭平滑滚动。
+- 对比度（headless 浏览器实测前景/背景亮度比）：浅色最低 5.33（表格表头、chip、口径条），深色最低 6.74，打印（浅色）最低 5.33，全部高于 AA 4.5。
+- 打印：使用浅色真实色板、展开折叠块、保留水印（降低不透明度）。
 
 ---
 
-## 7. 安全设计
+## 9. 安全设计
 
 - **零外部资源**：无 `<link>`、`<img>`、`<iframe>`、`@import`、`url()`、CDN、字体文件；双击即可离线阅读。
 - **GitHub 内容一律不可信**：
@@ -219,9 +306,11 @@ python "$env:TEMP\inject_preview.py"
 
 ---
 
-## 8. 自检方法（前端自查用，不属于后端测试）
+## 10. 自检方法（前端自查用，不属于后端测试）
 
-1. **静态检查**：占位符出现次数为 1；无 `innerHTML` 等危险 API；HTML 标签配平；`node --check` 校验内联脚本语法。
+1. **静态检查**：占位符出现次数为 1；无 `innerHTML` 等危险 API；HTML 标签配平；`node --check` 校验内联脚本语法；
+   11 个 `<details>`、9 个带 `open`；阅读口径无 `open`；JS 中只有 3 处 `.open` 赋值且都在 hash/打印处理里；
+   无 `@keyframes` / `animation` / `transition` 声明。
 2. **渲染检查**（headless Edge）：
 
    ```powershell
@@ -231,19 +320,33 @@ python "$env:TEMP\inject_preview.py"
    ```
 
    在 dump 结果中确认：`is-unfilled` 已移除、提示卡片 `hidden`、9 个区块都有内容、样例数据的关键值（活动数字、趋势柱数、任务 ID、队列、年龄分布、AI 条目、长线程摘要、引用、质量说明）都出现。
-3. **布局检查**：在多个宽度（1440 / 1100 / 820 / 390，iframe 内 320）注入探针，断言
+3. **色板检查**：在浅色与深色两种模式下读取 45 个元素的**计算色值**（页面底色、卡片、表头、状态条、徽章、四根柱、图例、分布条、页脚、链接……），
+   逐个与第 4 节的 ProofMesh 色值比对，要求完全相等；同时确认模板内没有 `rgb()` / `rgba()` / `hsl()` 与色板外色值。
+4. **折叠契约检查**：
+   - 初始状态：阅读口径关闭、9 个主区块打开、趋势数据表关闭；
+   - 关闭任一区块不影响其他 details；
+   - **外层 section 锚点回归**：先把 `#details-quality` / `#details-ai` 真正关闭（并断言已关闭），再设 `location.hash = '#sec-quality'` / `'#sec-ai'` 并派发 `hashchange`，断言对应 details 被展开；
+   - details 自身锚点 `#details-refs` 与嵌套 `#trend-table`（先关闭整条链再导航）同样断言展开；
+   - summary 可聚焦（`tabIndex >= 0` 且 `focus()` 生效）；
+   - `beforeprint` 后全部展开，`afterprint` 后状态与打印前逐项一致，阅读口径回到关闭；
+   - **无 JS 变体**（剥离渲染脚本）下 11 个 details 仍存在、9 个 open、点击 summary 仍能原生切换。
+
+   > 回归测试必须先关闭目标再导航，否则断言会被「默认本来就是 open」掩盖；已用「还原修复」的方式验证该测试确实能捕获该缺陷。
+5. **布局检查**：在多个宽度（1440 / 1100 / 820 / 390，iframe 内 320）注入探针，断言
    `documentElement.scrollWidth <= clientWidth`（无整页横向溢出）、无元素越界、无内容被裁切、
-   窄屏表格切换为堆叠卡片、打印模拟下导航与口径条隐藏。
-4. **边界数据**：全空数组、AI disabled、无趋势、长标题 / 长任务 ID / 长摘要、`0` 与 `null`、
+   窄屏表格切换为堆叠卡片、打印模拟下导航与口径条隐藏、SVG 文本标签无重叠。
+6. **边界数据**：全空数组、AI disabled、无趋势、长标题 / 长任务 ID / 长摘要、`0` 与 `null`、
    未知状态、缺失整个区块、恶意 URL（`javascript:` / `data:` / `ftp:`）——全部应正常渲染且无异常。
 
-已知的自检限制：headless 浏览器窗口宽度有下限（约 490px），真正的 320px 需要用 iframe 承载页面后测量。
+已知的自检限制：headless 浏览器窗口宽度有下限（约 490px），真正的 320px 需要用 iframe 承载页面后测量；
+打印样式通过「把 `@media print` 改写成 `@media screen`」的临时副本验证，真实打印时由 `beforeprint` 展开折叠块。
 
 ---
 
-## 9. 维护提示
+## 11. 维护提示
 
-- 新增区块时：同步更新 `TEMPLATE.md` 的字段映射表，并在 `web/preview.html` 上重新跑一遍自检。
+- 新增区块时：同步更新 `TEMPLATE.md` 的字段映射表与折叠契约表，并在 `web/preview.html` 上重新跑一遍自检。
 - 不要在模板里引入外部资源或图表库；趋势图保持原生 SVG。
 - 表格顺序一律保留后端给出的顺序，前端不做排序或二次筛选，避免与后端口径不一致。
 - 修改状态文案时，同时更新「状态、徽章与水印」表格。
+- 新增颜色时只能引用第 4 节的 ProofMesh 色板 token；如需新色，先更新色板来源再同步本文件。

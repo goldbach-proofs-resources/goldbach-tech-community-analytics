@@ -4,7 +4,7 @@
 
 ## 调度与报告日
 
-工作流唯一调度为 UTC `20:00`，即北京时间次日 `04:00`（cron `0 20 * * *`）。未指定日期时，报告日取北京时间昨天，按 `Asia/Shanghai` 的半开自然日 `[00:00, 次日00:00)` 统计。
+工作流唯一调度为 UTC `20:17`，即北京时间次日 `04:17`（cron `17 20 * * *`），避开整点高负载。未指定日期时，报告日取北京时间昨天，按 `Asia/Shanghai` 的半开自然日 `[00:00, 次日00:00)` 统计。
 
 定时运行固定使用 daily 模式并启用 DeepSeek，预算为 2,000,000 tokens / 5,000 calls，因此必须配置仓库 Secret `DEEPSEEK_API_KEY`。只有采集成功、报告为 `complete`、分页完整且 Issues / Discussions 覆盖率均为 `1.0` 时，才会由 `github-actions[bot]` 提交并推送 `main`；provisional 或 incomplete 不会推送。
 

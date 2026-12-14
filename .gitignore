@@ -12,6 +12,9 @@ __pycache__/
 # Generated production reports (examples are kept)
 data/
 
+# Generated GitHub Pages site
+_site/
+
 # OS / editor
 .DS_Store
 Thumbs.db

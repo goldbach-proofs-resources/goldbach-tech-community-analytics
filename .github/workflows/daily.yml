@@ -6,13 +6,14 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Run a read-only smoke check or generate a daily report
+        description: Run a read-only smoke check, generate a daily report, or publish existing reports
         required: true
         type: choice
         default: smoke
         options:
           - smoke
           - daily
+          - deploy
       date:
         description: Report date in YYYY-MM-DD; empty means yesterday in Beijing
         required: false
@@ -74,7 +75,7 @@ jobs:
               requested_date = os.environ.get("INPUT_DATE", "").strip()
               ai_enabled = mode == "daily" and os.environ.get("INPUT_AI", "").lower() == "true"
 
-          if mode not in {"smoke", "daily"}:
+          if mode not in {"smoke", "daily", "deploy"}:
               raise SystemExit(f"unsupported mode: {mode}")
 
           report_date = ""
@@ -98,9 +99,10 @@ jobs:
         run: |
           set -euo pipefail
           python -m unittest discover -s tests -v
-          python -m py_compile goldbach_daily.py tests/test_goldbach_daily.py
+          python -m py_compile goldbach_daily.py tests/test_goldbach_daily.py site/build_site.py tests/test_build_site.py
           mkdir -p smoke
           python goldbach_daily.py demo --output smoke
+          python site/build_site.py --reports reports --output smoke/site
 
       - name: Check read-only GitHub source capabilities
         if: steps.config.outputs.mode == 'smoke'
@@ -223,3 +225,47 @@ jobs:
           path: reports/
           if-no-files-found: ignore
           retention-days: 14
+
+  deploy-pages:
+    name: Deploy daily reports site
+    needs: analytics
+    # Deploy after a scheduled run or a manual daily run. Pushes made with the
+    # built-in GITHUB_TOKEN do not trigger other workflows, so the deployment
+    # must live in this workflow rather than in a separate on: push workflow.
+    if: ${{ !cancelled() && needs.analytics.result == 'success' && (github.event_name == 'schedule' || inputs.mode == 'daily' || inputs.mode == 'deploy') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: Check out main with the committed report
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build static site
+        run: python site/build_site.py --reports reports --output _site
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

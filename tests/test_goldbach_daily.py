@@ -311,6 +311,51 @@ class FakeREST:
 
 
 class TestCollection(BackendTestCase):
+    def test_report_after_interruption_and_retry_within_one_second(self):
+        client = mock.Mock(spec=g.GitHubClient)
+        client.rest_json.return_value = []
+        client.graphql.side_effect = FakeGraphQL().graphql
+        collector = g.Collector(self.db, client)
+        later = "2026-12-08T16:00:00.000001Z"
+        with mock.patch.object(g, "utc_now", return_value=g.parse_rfc3339(END)) as clock:
+            collector.collect(self.repo)
+            clock.return_value = g.parse_rfc3339(later)
+            with mock.patch.object(client, "rest_json", side_effect=KeyboardInterrupt):
+                with self.assertRaises(KeyboardInterrupt):
+                    collector.collect(self.repo)
+
+            report = g.create_report(self.db, self.repo, DAY, TZ)
+            self.assertEqual(report["report"]["status"], "provisional")
+            self.assertEqual(report["quality"]["source_coverage"], {"issues": 0.0, "discussions": 0.0})
+            self.assertEqual(report["queues"]["as_of"], END)
+
+            # The retry has the same start time as the interrupted collection.
+            collector.collect(self.repo)
+            report = g.create_report(self.db, self.repo, DAY, TZ)
+            self.assertEqual(report["report"]["status"], "complete")
+            self.assertEqual(report["queues"]["as_of"], later)
+
+    def test_interrupted_run_does_not_inherit_previous_coverage(self):
+        self.db.start_run(self.repo, "first", START)
+        for source in ("issues", "discussions"):
+            self.db.set_source_state(self.repo, source, "first", 1.0, True, None, START, END)
+        self.db.finish_run("first", END, [])
+        self.assertEqual(self.build()["report"]["status"], "complete")
+
+        self.db.start_run(self.repo, "next", END)
+        finished = "2026-12-08T16:10:00Z"
+        self.db.set_source_state(self.repo, "issues", "next", 1.0, True, None, END, finished)
+        report = self.build()
+        self.assertEqual(report["report"]["status"], "provisional")
+        self.assertFalse(report["quality"]["pagination_complete"])
+        self.assertEqual(report["quality"]["source_coverage"], {"issues": 1.0, "discussions": 0.0})
+        self.assertEqual(report["queues"]["as_of"], END)
+
+        self.db.set_source_state(self.repo, "discussions", "next", 1.0, True, None, END, finished)
+        self.assertEqual(self.build()["report"]["status"], "provisional")
+        self.db.finish_run("next", finished, [])
+        self.assertEqual(self.build()["report"]["status"], "complete")
+
     def test_rest_excludes_prs_and_pr_comments_by_issue_url(self):
         issue_url = "https://api.github.com/repos/owner/repo/issues/1"
         pr_url = "https://api.github.com/repos/owner/repo/issues/2"

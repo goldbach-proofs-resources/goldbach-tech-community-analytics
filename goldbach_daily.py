@@ -473,8 +473,11 @@ class Database:
         self.conn.commit()
 
     def latest_run(self, repo: str) -> sqlite3.Row | None:
+        # UTC timestamps omit zero microseconds. Strip the trailing Z so whole
+        # seconds sort before their fractions, then break ties by insertion order.
         return self.conn.execute(
-            "SELECT * FROM collection_runs WHERE repo=? ORDER BY started_at DESC LIMIT 1",
+            """SELECT * FROM collection_runs WHERE repo=?
+               ORDER BY rtrim(started_at, 'Z') DESC, rowid DESC LIMIT 1""",
             (repo,),
         ).fetchone()
 
@@ -482,7 +485,8 @@ class Database:
         return self.conn.execute(
             """SELECT * FROM collection_runs
                WHERE repo=? AND status='complete' AND finished_at IS NOT NULL
-               ORDER BY finished_at DESC,started_at DESC LIMIT 1""",
+               ORDER BY rtrim(finished_at, 'Z') DESC, rtrim(started_at, 'Z') DESC,
+                        rowid DESC LIMIT 1""",
             (repo,),
         ).fetchone()
 
@@ -1022,10 +1026,13 @@ class ReportBuilder:
         high_activity = self._high_activity(threads, stats, by_thread)
         self.ai_candidates = self._ai_candidates(active_threads, stats, by_thread)
 
+        # Sources commit independently. An interrupted run can leave the other
+        # source's successful pagination record from a previous collection.
         states = {
             row["source"]: dict(row)
             for row in self.db.conn.execute(
-                "SELECT * FROM source_state WHERE repo=?", (self.repo,)
+                "SELECT * FROM source_state WHERE repo=? AND run_id=?",
+                (self.repo, latest["id"] if latest else None),
             )
         }
         coverage = {
@@ -1036,6 +1043,7 @@ class ReportBuilder:
             bool(states.get(source, {}).get("pagination_complete", 0))
             for source in ("issues", "discussions")
         )
+        complete = latest is not None and latest["status"] == "complete" and pagination_complete
         notes = []
         for source, state in states.items():
             if state.get("error"):
@@ -1075,7 +1083,7 @@ class ReportBuilder:
                 else rfc3339(generated),
                 "report_version": 1,
                 "supersedes": None,
-                "status": "complete" if pagination_complete else "provisional",
+                "status": "complete" if complete else "provisional",
                 "repo": self.repo,
             },
             "activity": current["activity"],
